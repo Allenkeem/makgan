@@ -23,9 +23,22 @@
 ## 파일 구조
 - `prototype/index.html` — 동작하는 단일 HTML MVP. **참조용 원본, 직접 수정하지 말 것.**
 - `docs/proposal.txt` — 제품 제안서(영어 Part A + 한국어 Part B). 기능 요구사항 번호(FR-…)의 기준 문서.
-- `src/` — 앞으로 발전시킬 본 코드.
+- `src/` — 본 코드(TypeScript + Vite). 프로토타입과 동작이 같다는 것을 차등 테스트로 확인했다.
+  - `src/core/` — UI와 분리된 순수 모듈: model, sample, speaker(6.3), colon(6.4), importer(6.5),
+    manuscript(6.6), metrics(6.7), exporter, editor(블록 조작), history, storage.
+  - `src/ui/app.ts` — DOM 화면(프로토타입 DOM 코드 이식), `src/ui/docx.ts` — mammoth 지연 로드.
+  - `src/__tests__/` — Vitest. `equivalence.test.ts`는 `prototype/index.html`의 원본 함수를 잘라 실행해
+    TS 이식본과 결과를 비교한다(회귀 자료 + 시드 고정 무작위 입력). 프로토타입을 고치면 이 테스트가 깨진다.
+  - `src/__fixtures__/` — 가져오기 회귀 자료(콜론·탭·이름 줄·공백 형식, EUC-KR, .docx).
+- `index.html` — Vite 진입점(프로토타입 마크업과 같음). `src/styles.css` — 프로토타입 CSS(아래 레이아웃 수정 1건).
+- `scripts/browser-check.mjs` — 설치된 Chrome/Edge로 실제 브라우저 확인 + `figures/` 캡처.
 - `docs/progress.md` — 날짜별 진행 기록. 작업을 마칠 때마다 한 항목 추가.
 - `figures/` — 스크린샷·비교 이미지.
+
+## 명령 (경로에 `&`가 있어 npm 스크립트는 모두 `node node_modules/...`로 직접 실행한다)
+- `npm run dev` — 개발 서버, `npm run build` — 타입 검사 + `dist/` 빌드
+- `npm test` — 단위·차등·화면 스모크 테스트, `npm run typecheck`
+- `npm run build && npm run check:browser` — 실제 Chrome으로 확인하고 `figures/` 캡처 갱신
 
 ## MVP에 이미 구현된 것 (proposal.txt의 [MVP] 항목)
 - 블록 유형: 막 / 장 / 지문 / 대사. 대사는 인물 칸 + 대사 칸 2열 격자.
@@ -41,15 +54,31 @@
 알고리즘 상세(화자 제안 6.3, 콜론 입력 6.4, 가져오기 파이프라인 6.5, 원고지 배치 6.6, 공연 시간 6.7)는
 proposal.txt 6장과 prototype 코드가 같은 기준이다. 옮길 때 동작을 바꾸지 말고 그대로 이식한 뒤 테스트로 고정한다.
 
+## 검증 상태 (2026-12-04)
+- 실제 Chrome 158에서 확인함(`scripts/browser-check.mjs`): Enter 화자 제안, `이름:` 등록, Alt+1, Alt+Z,
+  새로고침 후 유지, 원고지 4매, 인물별 보기, .docx 가져오기(npm mammoth 번들), EUC-KR .txt 가져오기.
+- 한글 IME: CDP 조합 시뮬레이션으로 "조합 중 Enter로 블록이 생기지 않음"만 확인. 실제 한글 입력기로
+  사람이 직접 입력해 보는 확인은 아직 안 함. macOS ⌥ 단축키도 실제 Mac에서 확인 안 함.
+- Safari·Firefox는 확인 안 함.
+
+## 프로토타입과 제안서가 다른 점 (결정 필요, 정해지기 전까지 프로토타입 동작을 테스트로 고정)
+- **가져오기 "공백 2칸 이상" 구분자**: 제안서 6.5는 강한 구분자라고 적었지만, 프로토타입 정규식
+  `reSp`의 앞쪽 `\s*`가 공백을 먼저 먹어서 공백 2칸 이상도 늘 공백 1칸(약한 구분자)으로 판정된다.
+  그래서 `경호  끊겼네.`가 한 번뿐이면 인물로 잡히지 않는다. 테스트: importer.test.ts '[현재 동작, 제안서 6.5와 다름]'.
+- 가져온 원문의 첫 줄 제목(예: "막차")은 지문 블록이 된다(제목 칸으로 가지 않음).
+
+## 프로토타입에서 고친 것
+- **데스크톱 레이아웃**: 프로토타입 CSS가 `grid-template-columns:290px minmax(0,1fr)`라서 원고가 290px 칸에
+  갇히고 패널이 넓게 나왔다(실제 브라우저에서 처음 발견). 제안서 7.2대로 원고 왼쪽·패널 오른쪽 290px로 고쳤다.
+- .docx 가져오기: CDN 스크립트 대신 npm `mammoth`를 번들해 필요할 때만 불러온다(오프라인 동작).
+
 ## 아직 검증 안 된 것
-- 실제 브라우저에서의 테스트는 하지 않았다(jsdom 헤드리스 테스트만 함). 특히 한글 IME, macOS ⌥ 단축키.
-- .docx 가져오기(CDN의 mammoth.js 로드)는 실제로 확인하지 않았다.
 - 제안서 시나리오 S3의 수치(18,400자, 112매, 47분)는 예시로 지어낸 값이다.
 - 단막극 상한 60분, 분당 250자는 임의로 정한 기본값이다(장막 90분만 국립극단 기준).
 
 ## 다음 단계 (proposal.txt 11.4 로드맵 2단계 우선)
-1. MVP를 `src/`로 이식: TypeScript + Vite. 모델(블록·인물)·파서·원고지 배치를 UI와 분리된 순수 모듈로.
-2. Vitest로 파서·원고지 매수·화자 제안 단위 테스트, 예시 대본 회귀 자료(`src/__fixtures__`).
+1. ~~MVP를 `src/`로 이식~~ (2026-12-04 완료)
+2. ~~Vitest 단위 테스트, 회귀 자료~~ (2026-12-04 완료)
 3. 파일 내보내기(.docx 우선, 이후 .hwpx, PDF).
 4. 여러 대본 관리 + IndexedDB(Dexie) 저장, 이름 붙인 스냅샷.
 5. 모호한 앞부분 입력(`수:` → 수진/수아) 선택지.

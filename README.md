@@ -6,8 +6,24 @@
 Makgan is a stage-play editor built on "speaker + dialogue" blocks instead of paragraphs.
 
 ## 실행 방법
-`prototype/index.html`을 브라우저(Chrome 권장)에서 열면 된다. 설치가 필요 없다.
+Node.js 20 이상이 필요하다.
+
+```bash
+npm install
+npm run dev        # 개발 서버 (주소가 터미널에 나온다)
+npm test           # 단위 테스트 81개
+npm run build      # dist/ 에 배포용 파일
+```
+
+설치 없이 보려면 `prototype/index.html`(처음 만든 단일 파일 MVP)을 브라우저로 열어도 된다.
 처음 열면 예시 대본 「막차」가 들어 있고, 작성 내용은 그 브라우저에만 저장된다.
+
+## 화면
+| 워드 보기 | 원고지 보기 | 인물별 보기 |
+|---|---|---|
+| ![워드 보기](figures/word-view.png) | ![원고지 보기](figures/manuscript-view.png) | ![인물별 보기](figures/role-view.png) |
+
+.docx 가져오기 확인 단계: ![가져오기](figures/import-docx.png)
 
 ## 폴더 구성
 | 경로 | 내용 |
@@ -15,7 +31,8 @@ Makgan is a stage-play editor built on "speaker + dialogue" blocks instead of pa
 | `prototype/index.html` | 동작하는 단일 파일 MVP (HTML + CSS + JavaScript) |
 | `docs/proposal.txt` | 제품 제안서 — 영어(Part A) + 한국어(Part B) |
 | `docs/progress.md` | 진행 기록 |
-| `src/` | 본 구현 (진행 중) |
+| `src/` | 본 구현 (TypeScript + Vite), `src/core/` 순수 로직, `src/ui/` 화면, `src/__tests__/` 테스트 |
+| `scripts/browser-check.mjs` | 실제 Chrome으로 확인하고 화면 캡처 |
 | `figures/` | 화면 캡처 |
 | `CLAUDE.md` | 개발용 프로젝트 맥락 문서 |
 
@@ -28,8 +45,9 @@ Makgan is a stage-play editor built on "speaker + dialogue" blocks instead of pa
 - 기존 대본 가져오기(.txt, .docx, 붙여넣기)와 구조 자동 인식
 - 텍스트 내보내기, 브라우저 자동 저장, 되돌리기
 
+- TypeScript + Vite 본 구현, 단위 테스트 81개(프로토타입과의 차등 테스트 포함), 실제 Chrome 확인
+
 **계획 (다음 단계)**
-- TypeScript 기반 본 구현과 단위 테스트
 - .docx / .hwpx / PDF 내보내기
 - 여러 대본 관리와 스냅샷
 - 선택형 AI 보조 기능(말투 일관성 점검, 대본 리딩 음성 등)

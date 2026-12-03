@@ -22,7 +22,7 @@ header h1 small{font-weight:400;color:var(--pmute);margin-left:6px;font-size:13p
 .hbtn{background:transparent;border:1px solid var(--pline);border-radius:8px;padding:8px 12px;min-height:40px}
 .hbtn:hover{border-color:var(--pmute)}
 .hbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;padding:0 max(3vw,16px) 48px;align-items:start}
+main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;padding:0 max(3vw,16px) 48px;align-items:start}
 aside{display:grid;gap:14px;position:sticky;top:12px}
 .card{background:var(--panel);border-radius:12px;padding:14px 14px 16px}
 .card h2{margin:0 0 10px;font-size:14px;font-weight:600}
