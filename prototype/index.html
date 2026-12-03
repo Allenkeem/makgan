@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>막간 MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 정확한 작업 도구. 원고에만 집중하게.
+   IDEA: 어두운 무대 위에 놓인 한 장의 희곡 원고. 인물 칸과 대사 칸이 처음부터 나뉜 종이.
+   PICTURE: 가운데 원고 자체. 대사 블록이 2열 격자로 쌓이고, 인물마다 고유 색 점.
+   COLOUR and TYPE: 무대 검정 + 종이 흰색 + 막(커튼) 크림슨 하나. 본문 Noto Serif KR, UI IBM Plex Sans KR.
+   LAYOUT: 왼쪽 패널(인물·구조·분량), 오른쪽 원고. 좁은 화면에서는 원고 먼저, 패널은 아래. */
+:root{color-scheme:light dark;
+ --stage:light-dark(#241f28,#110f13);--panel:light-dark(#2f2934,#1b181e);--pline:light-dark(#433b49,#2c2731);
+ --ptext:#efe9f1;--pmute:#b3a9b8;
+ --paper:light-dark(#ffffff,#1f1c22);--ink:light-dark(#1b1a1c,#ece7e1);--mute:light-dark(#6e6872,#a39ca6);
+ --line:light-dark(#e7e3e9,#36313b);--curbg:light-dark(#f8f4f6,#28242c);--spot:light-dark(#fdebef,#3b1f28);
+ --acc:#d21f3c;--namew:5.5em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ptext);font:15px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,16px)}
+header h1{margin:0;font:600 18px/1.2 "IBM Plex Sans KR",sans-serif}
+header h1 small{font-weight:400;color:var(--pmute);margin-left:6px;font-size:13px}
+#status{color:var(--pmute);font-size:13px;margin-left:auto}
+.hbtn{background:transparent;border:1px solid var(--pline);border-radius:8px;padding:8px 12px;min-height:40px}
+.hbtn:hover{border-color:var(--pmute)}
+.hbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;padding:0 max(3vw,16px) 48px;align-items:start}
+aside{display:grid;gap:14px;position:sticky;top:12px}
+.card{background:var(--panel);border-radius:12px;padding:14px 14px 16px}
+.card h2{margin:0 0 10px;font-size:14px;font-weight:600}
+.card h2 span{color:var(--pmute);font-weight:400;font-size:13px}
+.chr{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto auto;align-items:center;gap:6px;padding:3px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chr input{background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 6px;font-size:15px}
+.chr input:hover,.chr input:focus{border-color:var(--pline);outline:none}
+kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px solid var(--pline);border-radius:5px;padding:3px 5px;white-space:nowrap}
+.ib{background:transparent;border:0;border-radius:6px;width:32px;height:32px;color:var(--pmute);display:grid;place-items:center}
+.ib:hover{background:var(--pline);color:var(--ptext)}
+.ib[aria-pressed=true]{color:#fff;background:var(--acc)}
+.ib:disabled{opacity:.3;cursor:default;background:transparent}
+.addc{display:flex;gap:6px;margin-top:8px}
+.addc input{flex:1;background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:8px 10px;font-size:16px}
+.outline button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 8px;color:var(--ptext)}
+.outline button:hover{background:var(--pline)}
+.outline .s{padding-left:22px;color:var(--pmute);font-size:14px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--c)}
+.bar em{font-style:normal;color:var(--pmute);text-align:right;white-space:nowrap}
+.help{font-size:13px;color:var(--pmute);margin:0;padding-left:0;list-style:none}
+.help li{margin:4px 0}.help kbd{margin-right:4px}
+.tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;background:var(--stage)}
+.tools .hbtn{min-height:38px;padding:6px 11px;font-size:14px}
+.tools label{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--pmute)}
+.tools input[type=range]{width:110px;accent-color:var(--acc)}
+.sheet{background:var(--paper);color:var(--ink);border-radius:4px;max-width:860px;padding:52px 64px 80px;box-shadow:0 30px 60px -30px #000c;font-family:"Noto Serif KR",serif;font-size:16.5px}
+#title{display:block;width:100%;border:0;background:transparent;text-align:center;font:700 30px/1.2 "Noto Serif KR",serif;margin:0 0 6px;color:var(--ink)}
+#title:focus{outline:none}
+.sub{text-align:center;color:var(--mute);font:13px "IBM Plex Sans KR",sans-serif;margin:0 0 34px}
+.blk{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 16px;padding:2px 8px;margin:0 -8px;border-radius:6px;align-items:start}
+.blk.cur{background:var(--curbg)}
+.blk textarea{display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;padding:3px 0;line-height:1.75;font:inherit;color:inherit}
+.blk textarea:focus{outline:none}
+.blk textarea::placeholder{color:var(--mute);opacity:.6}
+.who{background:transparent;border:0;border-radius:6px;padding:3px 4px 3px 16px;text-align:left;font:600 16.5px/1.75 "Noto Serif KR",serif;color:var(--ink);position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:-4px}
+.who::before{content:"";position:absolute;left:4px;top:.78em;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.who:hover{background:var(--line)}
+.who.none{color:var(--mute);font-weight:400}
+.lab{font:13px/2.25 "IBM Plex Sans KR",sans-serif;color:var(--mute);padding-left:12px;opacity:0}
+.blk.cur .lab{opacity:1}
+.blk.dir textarea{color:var(--mute);font-style:italic}
+.blk.act,.blk.scene{grid-template-columns:minmax(0,1fr)}
+.blk.act{margin-top:26px}
+.blk.act textarea{font-weight:700;font-size:21px;text-align:center}
+.blk.scene{margin-top:22px;margin-bottom:6px}
+.blk.scene textarea{font-weight:600;font-size:17px;border-bottom:1px solid var(--line)}
+.spotting .blk.line:not(.on) textarea,.spotting .blk.line:not(.on) .who,.spotting .blk.dir textarea{opacity:.32}
+.blk.line.on{background:var(--spot)}
+.empty{text-align:center;color:var(--mute);font-family:"IBM Plex Sans KR",sans-serif;padding:40px 0}
+.note{color:var(--pmute);font-size:12.5px;margin:10px 0 0}
+#pick{position:fixed;z-index:30;background:var(--panel);color:var(--ptext);border:1px solid var(--pline);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 18px 40px -12px #000a;display:none}
+#pick button{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-radius:6px;padding:8px;text-align:left}
+#pick button:hover,#pick button:focus{background:var(--pline);outline:none}
+#pick button kbd{margin-left:auto}
+#pick input{width:100%;margin-top:4px;background:var(--stage);border:1px solid var(--pline);border-radius:6px;padding:8px;font-size:16px}
+#modal{position:fixed;inset:0;z-index:40;background:#000a;display:none;place-items:center;padding:16px}
+#modal .box{background:var(--panel);border-radius:14px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto}
+#modal h3{margin:0 0 8px;font-size:17px}
+#modal p{margin:0 0 10px;color:var(--pmute);font-size:14px}
+#modal textarea{width:100%;height:300px;background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:10px;font:14px/1.6 "IBM Plex Sans KR",monospace;tab-size:8;resize:vertical}
+#modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--pline);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 12px;min-height:38px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ptext);color:var(--stage)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sum b{display:block;font-size:20px;font-weight:600;white-space:nowrap}
+.sum span{font-size:12px;color:var(--pmute)}
+.kind{margin:0 0 12px;font-size:14px}.kind strong{color:#fff;background:var(--acc);border-radius:5px;padding:2px 8px;font-weight:600;margin-right:6px}
+.kind span{color:var(--pmute);font-size:12.5px}
+details.cfg summary{cursor:pointer;color:var(--pmute);font-size:13px;margin-top:12px}
+.cfg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+.cfg input{width:84px;background:var(--stage);border:1px solid var(--pline);border-radius:6px;padding:6px;font-size:16px;text-align:right}
+#gwv{display:none;gap:24px;justify-items:start}
+body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
+.gws{--g:light-dark(#d97b72,#8c4a45);background:var(--paper);color:var(--ink);width:min(700px,100%);padding:clamp(12px,3vw,28px);border-radius:4px;box-shadow:0 30px 60px -30px #000c;container-type:inline-size}
+.gh{display:flex;justify-content:space-between;gap:8px;font:12px "IBM Plex Sans KR",sans-serif;color:var(--mute);margin-bottom:8px}
+.gf{border:2px solid var(--g);padding:1.2cqw 0}
+.gr{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));border-block:1px solid var(--g);margin-bottom:1.4cqw}
+.gr:last-child{margin-bottom:0}
+.gc{aspect-ratio:1;border-left:1px solid var(--g);display:grid;place-items:center;font:400 3.3cqw/1 "Noto Serif KR",serif;letter-spacing:-.1em;overflow:hidden}
+.gc:first-child{border-left:0}
+.gnote{color:var(--pmute);font-size:13px;margin:0}
+#rolev{display:none}body.role #rolev{display:block}body.role .sheet,body.role [data-add]{display:none}
+.rsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:36px 56px 56px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font-family:"Noto Serif KR",serif;font-size:16.5px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-family:"IBM Plex Sans KR",sans-serif}
+.rchips button{border:1px solid var(--pline);background:transparent;border-radius:999px;padding:7px 12px;display:flex;gap:6px;align-items:center;min-height:38px;font-size:14px}
+.rsheet .rchips button{border-color:var(--line);color:var(--ink)}
+.rchips button[aria-pressed=true]{background:var(--ptext);color:var(--stage);border-color:var(--ptext)}
+.rsheet .rchips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rchips button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.rsheet .rchips button[aria-pressed=false]{opacity:1;text-decoration:none}
+.rmeta{font:14px/1.5 "IBM Plex Sans KR",sans-serif;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rmeta b{color:var(--ink);font-weight:600}.rmeta label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.rmeta input{width:18px;height:18px;accent-color:var(--acc)}
+.rmeta .hbtn{border-color:var(--line);margin-left:auto}
+.rh{font-weight:600;font-size:17px;margin:24px 0 8px}
+.rl{display:block;width:calc(100% + 16px);text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;margin:0 -8px 4px;color:inherit;font:inherit}
+.rl:hover{background:var(--curbg)}
+.rr{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 16px;line-height:1.75}
+.rr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr span{white-space:pre-wrap}
+.rr.cue{color:var(--mute);font-size:.9em}.rr.dirr span{font-style:italic;color:var(--mute)}.rr.dirr b{font-weight:400;color:var(--mute);font:13px/2.2 "IBM Plex Sans KR",sans-serif}
+.prev{background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:10px 12px;margin-top:8px;max-height:260px;overflow:auto;font-size:14px;--namew:4.5em}
+.prev .rr.dirr span,.prev .rr.dirr b{color:var(--pmute)}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;order:2;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:600px){.rsheet{padding:24px 16px 40px;font-size:16px}.sheet{padding:28px 16px 50px;font-size:16px}:root{--namew:4.6em}.blk{gap:0 10px}.tools label{margin-left:0}#title{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.blk{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+ <h1>막간 <small>MVP · 희곡 전용 대사 블록 에디터</small></h1>
+ <span id="status">불러오는 중…</span>
+ <button class="hbtn" id="bExport">내보내기</button>
+ <button class="hbtn" id="bImport">가져오기</button>
+ <button class="hbtn" id="bNew">새 대본</button>
+</header>
+<main>
+ <div>
+  <div class="tools">
+   <button class="hbtn" data-add="act">+ 막</button>
+   <button class="hbtn" data-add="scene">+ 장</button>
+   <button class="hbtn" data-add="dir">+ 지문</button>
+   <button class="hbtn pri" data-add="line">+ 대사</button>
+   <button class="hbtn" id="bUndo">되돌리기</button>
+   <div class="seg" role="group" aria-label="보기 방식"><button data-view="edit" aria-pressed="true">워드 보기</button><button data-view="gw" aria-pressed="false">원고지 보기</button><button data-view="role" aria-pressed="false">인물별 보기</button></div>
+   <label>인물 칸 너비 <input type="range" id="nw" min="3.5" max="9" step="0.5" value="5.5"></label>
+  </div>
+  <div class="sheet">
+   <input id="title" aria-label="작품 제목" placeholder="작품 제목">
+   <p class="sub" id="sub"></p>
+   <div id="page"></div>
+  </div>
+  <div id="gwv"></div>
+  <div id="rolev"></div>
+ </div>
+ <aside>
+  <section class="card"><h2>등장인물 <span id="ccount"></span></h2><div id="chars"></div>
+   <form class="addc" id="addc"><input id="newc" placeholder="새 인물 이름" aria-label="새 인물 이름"><button class="hbtn">추가</button></form></section>
+  <section class="card"><h2>분량</h2><div id="sum"></div><div id="stats"></div>
+   <details class="cfg"><summary>분량 구분 기준 바꾸기</summary>
+    <label>분당 대사 글자 수 <input type="number" id="cpm" min="50" max="600" step="10"></label>
+    <label>단막극 상한 (분) <input type="number" id="cshort" min="5" max="300" step="5"></label>
+    <label>장막극 하한 (분) <input type="number" id="clong" min="10" max="400" step="5"></label>
+    <p class="note">예상 공연 시간은 대사 글자 수(공백·괄호 속 지시 제외) ÷ 분당 글자 수로 계산한 대략치예요. 지문의 동작·침묵 시간은 빠져 있어요.</p></details></section>
+  <section class="card"><h2>구조</h2><div class="outline" id="outline"></div></section>
+  <section class="card"><h2>단축키</h2><ul class="help" id="help"></ul>
+   <p class="note">처음 열면 예시 대본 「막차」(창작 예시)가 들어 있어요. 작성 내용은 이 브라우저에만 저장됩니다.</p></section>
+ </aside>
+</main>
+<div id="pick" role="menu"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+{
+const K='heegok-mvp-v1',PAL=['#d21f3c','#2f6fd6','#16936a','#b07a10','#8247c9','#0f8ea0','#c33f85','#61752b','#9a5532'];
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform||''),ALT=MAC?'⌥':'Alt+';
+const $=s=>document.querySelector(s),page=$('#page');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,undo=[],cur=null,spot=null,pickFor=null;
+
+function sample(){
+ const names=['수진','경호','역무원'],chars=names.map((n,i)=>({id:uid(),name:n,color:PAL[i]}));
+ const id=n=>chars.find(c=>c.name===n).id;
+ const raw=[['act','1막'],['scene','1장 — 자정 무렵, 지하철 종착역 승강장'],
+ ['dir','텅 빈 승강장. 벤치 하나. 형광등 하나가 깜빡인다. 수진이 캐리어를 끌고 들어온다.'],
+ ['수진','저기요, 막차 아직 안 끊겼죠?'],['dir','역무원, 빗자루질을 멈추지 않는다.'],
+ ['역무원','방금 떠났어요. 한 이 분 차이로.'],['수진','이 분이요? 시계가 빠른 거 아니에요?'],
+ ['역무원','시계는 늘 정확해요.\n사람들이 늦는 거지.'],
+ ['dir','경호가 계단을 뛰어 내려온다. 숨을 고르며 전광판을 올려다본다.'],
+ ['경호','끊겼네.'],['수진','끊겼대요. 이 분 차이로.'],['경호','그쪽도 이 분이에요? (웃음) 저는 삼 분인데.'],
+ ['수진','그게 자랑할 일이에요?'],['역무원','두 분 다 나가셔야 돼요. 셔터 내립니다.'],
+ ['경호','잠깐만요. 첫차는 몇 시예요?'],['역무원','다섯 시 삼십 분. 그때도 정확할 거예요.'],
+ ['dir','형광등이 완전히 꺼진다. 암전.'],['scene','2장 — 역 앞 편의점 파라솔'],
+ ['dir','플라스틱 의자 두 개. 수진과 경호가 컵라면을 사이에 두고 앉아 있다.'],
+ ['수진','그러니까, 세 시간 반.'],['경호','세 시간 이십팔 분이요. 정확하게.']];
+ return {title:'막차',chars,blocks:raw.map(([t,x])=>['act','scene','dir'].includes(t)?{id:uid(),type:t,text:x}:{id:uid(),type:'line',charId:id(t),text:x})};
+}
+function load(){try{const t=localStorage.getItem(K);if(t){const o=JSON.parse(t);if(o&&Array.isArray(o.blocks))return o}}catch(e){}return sample()}
+const stat=t=>$('#status').textContent=t;
+function save(){stat('저장 중…');clearTimeout(save.t);save.t=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(S));stat('저장됨 · 이 브라우저')}catch(e){stat('브라우저 저장 불가 · 내보내기로 보관하세요')}},400)}
+function snap(){undo.push(JSON.stringify(S));if(undo.length>100)undo.shift()}
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());renderAll(cur);save()}
+let armed=false,armT;function textSnap(){if(!armed){snap();armed=true}clearTimeout(armT);armT=setTimeout(()=>armed=false,1200)}
+const ch=id=>S.chars.find(c=>c.id===id),idx=id=>S.blocks.findIndex(b=>b.id===id);
+const grow=ta=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
+
+function blockHTML(b){
+ const cls='blk '+b.type+(b.id===cur?' cur':'')+(b.type==='line'&&spot&&b.charId===spot?' on':'');
+ const ta=ph=>`<textarea rows="1" placeholder="${ph}" aria-label="${ph}">${esc(b.text)}</textarea>`;
+ if(b.type==='act')return `<div class="${cls}" data-id="${b.id}">${ta('막 제목')}</div>`;
+ if(b.type==='scene')return `<div class="${cls}" data-id="${b.id}">${ta('장 제목 · 시간과 장소')}</div>`;
+ if(b.type==='dir')return `<div class="${cls}" data-id="${b.id}"><span class="lab">지문</span>${ta('지문 · 동작, 조명, 등퇴장')}</div>`;
+ const c=ch(b.charId);
+ return `<div class="${cls}" data-id="${b.id}"><button class="who${c?'':' none'}" style="--c:${c?c.color:'transparent'}" title="인물 바꾸기">${c?esc(c.name):'인물?'}</button>${ta('대사')}</div>`;
+}
+function renderPage(fid,caret){
+ page.classList.toggle('spotting',!!spot);
+ page.innerHTML=S.blocks.length?S.blocks.map(blockHTML).join(''):'<div class="empty"><p>아직 아무것도 없어요.</p><button class="hbtn" id="first" style="border-color:var(--line)">첫 대사 쓰기</button></div>';
+ page.querySelectorAll('textarea').forEach(grow);
+ const f=$('#first');if(f)f.onclick=()=>add('line');
+ if(fid)focusBlock(fid,caret);
+}
+function focusBlock(id,caret){const ta=page.querySelector(`[data-id="${id}"] textarea`);if(!ta)return;ta.focus();const p=Math.min(caret??0,ta.value.length);ta.setSelectionRange(p,p)}
+function renderSide(){
+ $('#title').value=S.title||'';
+ const nL=S.blocks.filter(b=>b.type==='line').length,nS=S.blocks.filter(b=>b.type==='scene').length;
+ const M=metrics(),cf=cfg(),n=x=>x.toLocaleString('ko-KR');
+ $('#sub').textContent=`등장인물 ${S.chars.length}명 · ${nS}개 장 · 대사 ${nL}개 · ${n(M.all)}자 · 원고지 ${M.sheets}매`;
+ $('#sum').innerHTML=`<div><b>${n(M.all)}</b><span>글자 (공백 제외 ${n(M.nows)})</span></div><div><b>${n(M.sheets)}매</b><span>200자 원고지</span></div><div><b>약 ${n(Math.max(1,Math.round(M.min)))}분</b><span>예상 공연 시간</span></div>`+
+  `<p class="kind" style="grid-column:1/-1;margin-top:6px"><strong>${M.min<cf.short?'단막극':M.min<cf.long?'중막극':'장막극'}</strong><span>단막 &lt; ${cf.short}분 ≤ 중막 &lt; ${cf.long}분 ≤ 장막</span></p>`;
+ $('#sum').style.display='grid';$('#sum').className='sum';
+ $('#cpm').value=cf.cpm;$('#cshort').value=cf.short;$('#clong').value=cf.long;
+ $('#ccount').textContent=S.chars.length+'명';
+ const cnt={},len={};S.blocks.forEach(b=>{if(b.type==='line'&&b.charId){cnt[b.charId]=(cnt[b.charId]||0)+1;len[b.charId]=(len[b.charId]||0)+b.text.replace(/\s/g,'').length}});
+ $('#chars').innerHTML=S.chars.map((c,i)=>`<div class="chr" data-c="${c.id}"><span class="dot" style="--c:${c.color}"></span><input value="${esc(c.name)}" aria-label="인물 이름">${i<9?`<kbd>${ALT}${i+1}</kbd>`:'<span></span>'}<button class="ib" data-spot aria-pressed="${spot===c.id}" title="이 인물 대사만 강조">◉</button><button class="ib" data-del ${cnt[c.id]?'disabled title="대사가 있는 인물은 삭제할 수 없어요"':'title="삭제"'}>✕</button></div>`).join('')||'<p class="note">인물을 추가하거나 대사 칸에 “이름:”을 입력하세요.</p>';
+ const mx=Math.max(1,...Object.values(len)),tot=Object.values(len).reduce((a,b)=>a+b,0)||1;
+ $('#stats').innerHTML=S.chars.filter(c=>cnt[c.id]).sort((a,b)=>len[b.id]-len[a.id]).map(c=>`<div class="bar" style="--c:${c.color}"><b>${esc(c.name)}</b><i style="width:${(len[c.id]/mx*100).toFixed(1)}%"></i><em>${cnt[c.id]}개 · ${Math.round(len[c.id]/tot*100)}%</em></div>`).join('')||'<p class="note">대사가 생기면 인물별 분량이 보여요.</p>';
+ $('#outline').innerHTML=S.blocks.filter(b=>b.type==='act'||b.type==='scene').map(b=>`<button class="${b.type==='scene'?'s':''}" data-go="${b.id}">${esc(b.text||'(제목 없음)')}</button>`).join('')||'<p class="note">+ 막, + 장으로 구조를 만들어요.</p>';
+}
+function renderAll(fid,caret){renderPage(fid,caret);renderSide();if(view==='gw')renderGW();if(view==='role')renderRole()}
+let roleChar=null,roleCue=true,roleDir=true;
+function roleItems(c){const out=[];let act='',scene='',prev=null;
+ S.blocks.forEach(b=>{if(b.type==='act'){act=b.text;scene=''}else if(b.type==='scene')scene=b.text;
+  else if(b.type==='line'){if(b.charId===c.id)out.push({k:'line',b,cue:prev&&prev.charId!==c.id?prev:null,h:[act,scene].filter(Boolean).join(' · ')});prev=b}
+  else if(b.type==='dir'&&roleDir&&b.text.includes(c.name))out.push({k:'dir',b,h:[act,scene].filter(Boolean).join(' · ')})});return out}
+function renderRole(){const box=$('#rolev');
+ const used=S.chars.filter(c=>S.blocks.some(b=>b.type==='line'&&b.charId===c.id));
+ if(!used.length){box.innerHTML='<div class="rsheet"><p class="empty">대사가 있는 인물이 아직 없어요.</p></div>';return}
+ if(!used.some(c=>c.id===roleChar))roleChar=used[0].id;const c=ch(roleChar),it=roleItems(c),lines=it.filter(x=>x.k==='line');
+ const scenes=[...new Set(lines.map(x=>x.h))],len=lines.reduce((a,x)=>a+glen(x.b.text.replace(/\s/g,'')),0);
+ let h='',last=null;
+ it.forEach(x=>{if(x.h!==last){h+=`<p class="rh">${esc(x.h||'장 구분 없음')}</p>`;last=x.h}
+  if(x.k==='dir'){h+=`<button class="rl" data-go="${x.b.id}"><span class="rr dirr"><b>지문</b><span>${esc(x.b.text)}</span></span></button>`;return}
+  const q=roleCue&&x.cue?`<span class="rr cue"><b>${esc((ch(x.cue.charId)||{}).name||'?')}</b><span>${esc(x.cue.text)}</span></span>`:'';
+  h+=`<button class="rl" data-go="${x.b.id}">${q}<span class="rr me"><b>${esc(c.name)}</b><span>${esc(x.b.text)}</span></span></button>`});
+ box.innerHTML=`<div class="rsheet"><div class="rchips">${used.map(u=>`<button data-rc="${u.id}" aria-pressed="${u.id===roleChar}"><span class="dot" style="--c:${u.color}"></span>${esc(u.name)}</button>`).join('')}</div>
+ <div class="rmeta"><span><b>${esc(c.name)}</b> · 대사 ${lines.length}개 · ${len.toLocaleString('ko-KR')}자 · ${scenes.length}개 장 등장</span>
+ <label><input type="checkbox" id="rcue" ${roleCue?'checked':''}>앞 대사(큐)</label><label><input type="checkbox" id="rdir" ${roleDir?'checked':''}>이름이 나오는 지문</label>
+ <button class="hbtn" id="rcopy">배역 대본 복사</button></div>${h}<p class="gnote" style="color:var(--mute);margin-top:18px">줄을 누르면 워드 보기의 그 위치로 이동해요.</p></div>`}
+function roleText(){const c=ch(roleChar);if(!c)return'';const out=[`${S.title||'제목 없음'} — ${c.name} 배역 대본`,''];let last=null;
+ roleItems(c).forEach(x=>{if(x.h!==last){out.push('',`# ${x.h||'장 구분 없음'}`);last=x.h}
+  if(x.k==='dir')out.push(`(${x.b.text})`);else{if(roleCue&&x.cue)out.push(`  ${(ch(x.cue.charId)||{}).name||'?'}\t${x.cue.text.replace(/\n/g,' ')}`);out.push(`▶ ${c.name}\t${x.b.text.replace(/\n/g,'\n\t')}`)}});return out.join('\n')}
+$('#rolev').addEventListener('click',async e=>{const rc=e.target.closest('[data-rc]');if(rc){roleChar=rc.dataset.rc;renderRole();return}
+ if(e.target.id==='rcopy'){const t=e.target;try{await navigator.clipboard.writeText(roleText());t.textContent='복사됨'}catch(x){openModal(`<h3>배역 대본</h3><p>아래 내용을 선택해 복사하세요.</p><textarea readonly>${esc(roleText())}</textarea><div class="row"><button class="hbtn" id="mx">닫기</button></div>`);$('#mx').onclick=closeModal}return}
+ const g=e.target.closest('[data-go]');if(g){const id=g.dataset.go;setView('edit');const el=page.querySelector(`[data-id="${id}"]`);if(el){el.scrollIntoView({block:'center'});focusBlock(id,0)}}});
+$('#rolev').addEventListener('change',e=>{if(e.target.id==='rcue')roleCue=e.target.checked;if(e.target.id==='rdir')roleDir=e.target.checked;renderRole()});
+const cfg=()=>Object.assign({cpm:250,short:60,long:90},S.cfg||{});
+const glen=s=>[...s].length;
+function metrics(){let all=0,nows=0,spoken=0;
+ S.blocks.forEach(b=>{const c=b.type==='line'?ch(b.charId):null,t=(c?c.name+' ':'')+b.text;all+=glen(t.replace(/\n/g,''));nows+=glen(t.replace(/\s/g,''));
+  if(b.type==='line')spoken+=glen(b.text.replace(/\([^)]*\)/g,'').replace(/\s/g,''))});
+ return{all,nows,sheets:Math.max(1,Math.ceil(gwLines().length/10)),min:spoken/cfg().cpm}}
+/* 200자 원고지(20칸×10줄) 배치: 막 제목 가운데, 장·지문은 한 칸 들여쓰기, 대사는 인물명 뒤 한 칸 띄우고 둘째 줄부터 이름 길이만큼 들여쓰기, 줄 끝 문장부호는 마지막 칸에 함께 */
+function gwLines(){const W=20,L=[];let row=null,col=0,fresh=false;
+ const nl=()=>{row=Array(W).fill('');L.push(row);col=0};
+ const put=(c,ind)=>{if(col>=W){if(/[.,?!…」』)'"]/.test(c)){row[W-1]+=c;return}nl();col=ind;fresh=true}
+  if(c===' '&&fresh)return;row[col++]=c;fresh=false};
+ const text=(s,first,ind)=>{s.split('\n').forEach((seg,k)=>{nl();col=k?ind:first;fresh=k>0;for(const c of seg)put(c,ind)})};
+ const blank=()=>{if(L.length&&row.some(x=>x))nl()};
+ const t=S.title||'제목 없음';text(t,Math.max(0,Math.floor((W-glen(t))/2)),0);nl();
+ S.blocks.forEach(b=>{
+  if(b.type==='act'){blank();text(b.text,Math.max(0,Math.floor((W-glen(b.text))/2)),0);nl()}
+  else if(b.type==='scene'){blank();text(b.text,1,1)}
+  else if(b.type==='dir')text('('+b.text.replace(/\n/g,' ')+')',1,1);
+  else{const c=ch(b.charId),nm=c?c.name:'?';text(nm+' '+b.text,0,Math.min(glen(nm)+1,5))}});
+ return L}
+function renderGW(){const L=gwLines(),P=[];for(let i=0;i<L.length;i+=10){const r=L.slice(i,i+10);while(r.length<10)r.push(Array(20).fill(''));P.push(r)}
+ $('#gwv').innerHTML=P.map((r,i)=>`<div class="gws"><div class="gh"><span>${esc(S.title||'제목 없음')}</span><span>${i+1} / ${P.length}</span></div><div class="gf">${r.map(row=>`<div class="gr">${row.map(c=>`<span class="gc">${esc(c)}</span>`).join('')}</div>`).join('')}</div></div>`).join('')+'<p class="gnote">원고지 보기는 읽기 전용이에요. 고치려면 워드 보기로 돌아가세요.</p>'}
+let view='edit';
+function setView(v){view=v;document.body.classList.toggle('gw',v==='gw');document.body.classList.toggle('role',v==='role');if(v==='role')renderRole();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+ if(v==='gw')renderGW();else page.querySelectorAll('textarea').forEach(grow);try{localStorage.setItem(K+'-view',v)}catch(e){}}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+[['cpm','cpm'],['cshort','short'],['clong','long']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{const v=+e.target.value;if(!(v>0))return renderSide();S.cfg=Object.assign(cfg(),{[k]:v});renderSide();save()}));
+let sideT;const sideLater=()=>{clearTimeout(sideT);sideT=setTimeout(renderSide,300)};
+
+function addChar(name){const c={id:uid(),name,color:PAL[S.chars.length%PAL.length]};S.chars.push(c);return c}
+function suggest(i){let a=null,b=null;for(let j=i;j>=0;j--){const x=S.blocks[j];if(!x)break;if(x.type==='scene'||x.type==='act')break;if(x.type==='line'&&x.charId){if(!a)a=x.charId;else if(x.charId!==a){b=x.charId;break}}}return b||a}
+function add(type){const i=cur&&idx(cur)>-1?idx(cur):S.blocks.length-1;const nb={id:uid(),type,text:''};if(type==='line')nb.charId=suggest(i);snap();S.blocks.splice(i+1,0,nb);cur=nb.id;renderAll(nb.id,0);save()}
+function move(i,d,caret){const j=i+d;if(j<0||j>=S.blocks.length)return;snap();const t=S.blocks[i];S.blocks[i]=S.blocks[j];S.blocks[j]=t;renderAll(t.id,caret);save()}
+function checkColon(ta,b){
+ if(b.type!=='line'&&b.type!=='dir')return;const p=ta.selectionStart,v=ta.value;if(p<2||ta.selectionEnd!==p)return;
+ const c=v[p-1];if(c!==':'&&c!=='：')return;const name=v.slice(0,p-1).trim();if(!/^[^\s:：]{1,12}$/.test(name))return;
+ let m=S.chars.find(x=>x.name===name);if(!m){const f=S.chars.filter(x=>x.name.startsWith(name));m=f.length===1?f[0]:null}
+ snap();if(!m)m=addChar(name);b.type='line';b.charId=m.id;b.text=v.slice(p).replace(/^\s/,'');renderAll(b.id,0);save();
+}
+
+page.addEventListener('input',e=>{const ta=e.target;if(ta.tagName!=='TEXTAREA')return;const b=S.blocks[idx(ta.closest('.blk').dataset.id)];if(!b)return;
+ textSnap();b.text=ta.value;grow(ta);save();sideLater();if(!e.isComposing)checkColon(ta,b)});
+page.addEventListener('compositionend',e=>{const ta=e.target;if(ta.tagName!=='TEXTAREA')return;const b=S.blocks[idx(ta.closest('.blk').dataset.id)];if(b)checkColon(ta,b)});
+page.addEventListener('focusin',e=>{const el=e.target.closest('.blk');if(!el)return;cur=el.dataset.id;page.querySelectorAll('.blk.cur').forEach(x=>x.classList.remove('cur'));el.classList.add('cur')});
+page.addEventListener('click',e=>{const w=e.target.closest('.who');if(w&&w.tagName==='BUTTON')openPick(w,w.closest('.blk').dataset.id)});
+page.addEventListener('keydown',e=>{
+ const ta=e.target;if(ta.tagName!=='TEXTAREA'||e.isComposing||e.keyCode===229)return;
+ const i=idx(ta.closest('.blk').dataset.id),b=S.blocks[i];if(!b)return;const p=ta.selectionStart;
+ if(e.key==='Enter'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();
+  const rest=ta.value.slice(ta.selectionEnd);
+  if(b.type==='line'&&ta.value===''){snap();b.type='dir';renderAll(b.id,0);save();return}
+  snap();b.text=ta.value.slice(0,p);
+  const nb=b.type==='act'?{id:uid(),type:'scene',text:rest}:b.type==='scene'?{id:uid(),type:'dir',text:rest}:{id:uid(),type:'line',charId:suggest(i),text:rest};
+  S.blocks.splice(i+1,0,nb);cur=nb.id;renderAll(nb.id,0);save();return}
+ if(e.altKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();const c=S.chars[+e.code.slice(5)-1];if(c){snap();b.type='line';b.charId=c.id;renderAll(b.id,p);save()}return}
+ if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey&&(b.type==='line'||b.type==='dir')){e.preventDefault();snap();
+  if(b.type==='line')b.type='dir';else{b.type='line';if(!b.charId)b.charId=suggest(i-1)}renderAll(b.id,p);save();return}
+ if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();move(i,e.key==='ArrowUp'?-1:1,p);return}
+ if(e.altKey&&e.code==='KeyZ'){e.preventDefault();doUndo();return}
+ if(e.key==='Backspace'&&p===0&&ta.selectionEnd===0&&i>0){e.preventDefault();snap();const pr=S.blocks[i-1],L=pr.text.length;pr.text+=b.text;S.blocks.splice(i,1);renderAll(pr.id,L);save();return}
+ if(e.key==='ArrowUp'&&!e.shiftKey&&p===0&&i>0){e.preventDefault();focusBlock(S.blocks[i-1].id,1e9);return}
+ if(e.key==='ArrowDown'&&!e.shiftKey&&ta.selectionEnd===ta.value.length&&i<S.blocks.length-1){e.preventDefault();focusBlock(S.blocks[i+1].id,0)}
+});
+
+const pick=$('#pick');
+function openPick(btn,id){pickFor=id;const r=btn.getBoundingClientRect();
+ pick.innerHTML=S.chars.map((c,i)=>`<button data-c="${c.id}" role="menuitem"><span class="dot" style="--c:${c.color}"></span>${esc(c.name)}${i<9?`<kbd>${ALT}${i+1}</kbd>`:''}</button>`).join('')+`<button data-c="dir" role="menuitem">지문으로 바꾸기<kbd>Tab</kbd></button><input id="pnew" placeholder="새 인물 이름 + Enter">`;
+ pick.style.display='block';const w=pick.offsetWidth,h=pick.offsetHeight;
+ pick.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';pick.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+ const f=pick.querySelector('button');if(f)f.focus()}
+const closePick=()=>{pick.style.display='none';pickFor=null};
+function applyPick(v){const i=idx(pickFor);if(i<0)return closePick();const b=S.blocks[i];snap();if(v==='dir')b.type='dir';else{b.type='line';b.charId=v}const id=b.id;closePick();renderAll(id,1e9);save()}
+pick.addEventListener('click',e=>{const t=e.target.closest('button');if(t)applyPick(t.dataset.c)});
+pick.addEventListener('keydown',e=>{if(e.key==='Escape'){const id=pickFor;closePick();focusBlock(id,1e9)}
+ if(e.target.id==='pnew'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const n=e.target.value.trim();if(!n)return;const c=S.chars.find(x=>x.name===n)||addChar(n);applyPick(c.id)}});
+document.addEventListener('mousedown',e=>{if(pick.style.display==='block'&&!pick.contains(e.target)&&!e.target.closest('.who'))closePick()});
+
+$('#chars').addEventListener('change',e=>{const r=e.target.closest('.chr');if(!r||e.target.tagName!=='INPUT')return;const c=ch(r.dataset.c),v=e.target.value.trim();
+ if(!v||v===c.name||S.chars.some(x=>x!==c&&x.name===v)){e.target.value=c.name;if(v&&v!==c.name)stat('이미 있는 인물 이름이에요');return}snap();c.name=v;renderAll();save()});
+$('#chars').addEventListener('click',e=>{const r=e.target.closest('.chr');if(!r)return;const id=r.dataset.c;
+ if(e.target.closest('[data-spot]')){spot=spot===id?null:id;renderAll()}
+ if(e.target.closest('[data-del]')&&!e.target.closest('[data-del]').disabled){snap();S.chars=S.chars.filter(c=>c.id!==id);if(spot===id)spot=null;renderAll();save()}});
+$('#addc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newc').value.trim();if(!n||S.chars.some(c=>c.name===n))return;snap();addChar(n);$('#newc').value='';renderSide();save()});
+$('#outline').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const el=page.querySelector(`[data-id="${t.dataset.go}"]`);if(el){el.scrollIntoView({block:'center'});focusBlock(t.dataset.go,0)}});
+$('#title').addEventListener('input',e=>{S.title=e.target.value;save()});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>add(b.dataset.add)));
+$('#bUndo').onclick=doUndo;
+$('#nw').addEventListener('input',e=>{document.documentElement.style.setProperty('--namew',e.target.value+'em');page.querySelectorAll('textarea').forEach(grow);try{localStorage.setItem(K+'-nw',e.target.value)}catch(x){}});
+
+function exportText(){const out=[S.title||'제목 없음',''];S.blocks.forEach(b=>{
+ if(b.type==='act')out.push('',`【${b.text}】`);else if(b.type==='scene')out.push('',`# ${b.text}`,'');
+ else if(b.type==='dir')out.push(`(${b.text.replace(/\n/g,' ')})`);else{const c=ch(b.charId);out.push(`${c?c.name:'?'}\t${b.text.replace(/\n/g,'\n\t')}`)}});return out.join('\n')}
+/* 희곡 자동 구분: 1) 줄 맨 앞 토큰의 빈도로 인물 후보를 찾고 2) 확정된 인물 목록으로 블록을 만든다 */
+const reAct=/^(?:【(.+)】|((?:제\s*)?\d+\s*막(?![가-힣]).*|프롤로그.*|에필로그.*))$/;
+const reScene=/^(?:#\s*(.+)|((?:제\s*)?\d+\s*장(?![가-힣]).*|S\s*#\s*\d+.*|씬\s*\d+.*))$/i;
+const reDir=/^[(\[（［](.*)[)\]）］]$/;
+const reSp=/^([^\s:：()\[\]（）]{1,8})\s*([(（][^)）]*[)）])?\s*([:：]|\t| {2,}| )\s*(.+)$/;
+const STOP=new Set(['그리고','그때','잠시','무대','조명','암전','음악','모두','다시','한편','사이','침묵','그는','그녀는','이윽고','한참','갑자기','막이','불이','전원']);
+function analyze(t){const L=t.replace(/\r/g,'').split('\n').map(r=>({raw:r,t:r.trim()}));const cnt={},strong={},colon={};
+ const struct=x=>reAct.test(x)||reScene.test(x)||reDir.test(x);
+ L.forEach((l,i)=>{const x=l.t;if(!x||struct(x))return;const m=x.match(reSp);
+  if(m){const n=m[1];cnt[n]=(cnt[n]||0)+1;if(m[3]!==' '||m[2]){strong[n]=(strong[n]||0)+1}if(/[:：]/.test(m[3]))colon[n]=1}
+  else if(glen(x)<=8&&!/[.,?!…~"'“”]/.test(x)){const nx=L.slice(i+1).find(y=>y.t);if(nx&&!struct(nx.t)){cnt[x]=(cnt[x]||0)+1;strong[x]=(strong[x]||0)+1}}});
+ const sTot=Object.values(strong).reduce((a,b)=>a+b,0);
+ const ok=n=>{if(STOP.has(n)||/^\d+$/.test(n))return false;const s=strong[n]||0,c=cnt[n];if(colon[n]||s>=2||(s>=1&&(c>=2||sTot>=3)))return true;
+  if(c>=2&&glen(n)<=5&&!/[은는을를의에도와과로]$/.test(n)&&!(/[이가]$/.test(n)&&cnt[n.slice(0,-1)]))return true;return false};
+ return{L,cand:Object.keys(cnt).filter(ok).sort((a,b)=>cnt[b]-cnt[a]).map(n=>({name:n,count:cnt[n]}))}}
+function buildPlay(L,names){const set=new Set(names),chars=[],blocks=[];const gc=n=>{let c=chars.find(x=>x.name===n);if(!c){c={id:uid(),name:n,color:PAL[chars.length%PAL.length]};chars.push(c)}return c.id};
+ const P=(type,text,cid)=>blocks.push(type==='line'?{id:uid(),type,charId:gc(cid),text}:{id:uid(),type,text});
+ for(let i=0;i<L.length;i++){const x=L[i].t,last=blocks[blocks.length-1];if(!x)continue;let m;
+  if(m=x.match(reAct)){P('act',m[1]||m[2]);continue}
+  if(m=x.match(reScene)){P('scene',m[1]||m[2]);continue}
+  if(m=x.match(reDir)){P('dir',m[1]);continue}
+  m=x.match(reSp);if(m&&set.has(m[1])){P('line',(m[2]?m[2]+' ':'')+m[4],m[1]);continue}
+  if(set.has(x)){let j=i+1,txt=[];while(j<L.length&&!L[j].t)j++;
+   while(j<L.length&&L[j].t){const y=L[j].t,ym=y.match(reSp);if(reAct.test(y)||reScene.test(y)||set.has(y)||(ym&&set.has(ym[1]))||(txt.length&&reDir.test(y)))break;txt.push(y);j++}
+   if(txt.length){P('line',txt.join('\n'),x);i=j-1;continue}}
+  if(/^\s/.test(L[i].raw)&&last&&last.type==='line'){last.text+='\n'+x;continue}
+  P('dir',x)}
+ return{chars,blocks}}
+function decodeFile(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{return new TextDecoder('euc-kr').decode(buf)}catch(x){return new TextDecoder().decode(buf)}}}
+let mammothP=null;const loadMammoth=()=>mammothP||(mammothP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';s.onload=()=>ok(window.mammoth);s.onerror=()=>{mammothP=null;no(new Error('load'))};document.head.appendChild(s)}));
+
+const modal=$('#modal'),mbox=$('#mbox');
+function openModal(h){mbox.innerHTML=h;modal.style.display='grid';const f=mbox.querySelector('textarea,button');if(f)f.focus()}
+const closeModal=()=>modal.style.display='none';
+modal.addEventListener('mousedown',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.style.display==='grid')closeModal()});
+$('#bExport').onclick=()=>{openModal(`<h3>텍스트로 내보내기</h3><p>인물명과 대사가 탭으로 구분돼요. 워드·한글에 붙여 넣고 탭 위치만 맞추면 정렬이 유지됩니다.</p><textarea readonly id="ex"></textarea><div class="row"><button class="hbtn" id="mx">닫기</button><button class="hbtn pri" id="cp">복사</button></div>`);
+ $('#ex').value=exportText();$('#mx').onclick=closeModal;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#ex').value);$('#cp').textContent='복사됨'}catch(x){$('#ex').select();$('#cp').textContent='선택됨 · Ctrl+C'}}};
+$('#bImport').onclick=()=>{openModal(`<h3>희곡 가져오기</h3><p>.txt·.docx 파일을 올리거나 본문을 붙여 넣으세요. “이름: 대사”, “이름[탭]대사”, “이름 대사”, 이름만 있는 줄 다음 대사 등 흔한 형식을 자동으로 구분해요. 괄호 줄은 지문, “1장·#·S#1” 줄은 장, “1막·【】” 줄은 막으로 읽습니다.</p>
+ <div class="row" style="justify-content:flex-start;margin:0 0 10px"><label class="hbtn" style="display:inline-flex;align-items:center">파일 선택 (.txt · .docx)<input type="file" id="fl" accept=".txt,.md,.fountain,.docx,text/plain" hidden></label><span class="gnote" id="fmsg"></span></div>
+ <textarea id="im" placeholder="수진: 저기요, 막차 아직 안 끊겼죠?&#10;(역무원, 빗자루질을 멈추지 않는다.)&#10;역무원: 방금 떠났어요."></textarea><div id="ana"></div>
+ <div class="row"><button class="hbtn" id="mx">취소</button><button class="hbtn pri" id="go" disabled>이대로 불러오기</button></div>`);
+ let A=null,off=new Set(),T;const im=$('#im');
+ const show=()=>{const box=$('#ana');if(!A||!A.L.some(l=>l.t)){box.innerHTML='';$('#go').disabled=true;return}
+  const names=A.cand.map(c=>c.name).filter(n=>!off.has(n)),r=buildPlay(A.L,names),k=t=>r.blocks.filter(b=>b.type===t).length;
+  box.innerHTML=`<p style="margin:12px 0 6px;color:var(--ptext)">찾은 인물 <span class="gnote">눌러서 인물에서 빼거나 다시 넣어요</span></p><div class="rchips">${A.cand.map(c=>`<button data-n="${esc(c.name)}" aria-pressed="${!off.has(c.name)}">${esc(c.name)} <span class="gnote">${c.count}</span></button>`).join('')||'<span class="gnote">인물을 찾지 못했어요. 모든 줄이 지문으로 들어갑니다.</span>'}</div>
+  <p class="gnote">막 ${k('act')} · 장 ${k('scene')} · 대사 ${k('line')} · 지문 ${k('dir')}</p>
+  <div class="prev">${r.blocks.slice(0,14).map(b=>`<div class="rr${b.type==='line'?'':' dirr'}"><b>${b.type==='line'?esc(r.chars.find(c=>c.id===b.charId).name):b.type==='act'?'막':b.type==='scene'?'장':'지문'}</b><span>${esc(b.text)}</span></div>`).join('')}${r.blocks.length>14?`<p class="gnote">… 외 ${r.blocks.length-14}개 블록</p>`:''}</div>`;
+  $('#go').disabled=!r.blocks.length};
+ const run=()=>{A=analyze(im.value);show()};
+ im.addEventListener('input',()=>{clearTimeout(T);T=setTimeout(run,250)});
+ $('#ana').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;off.has(n)?off.delete(n):off.add(n);show()});
+ $('#fl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const msg=$('#fmsg');msg.textContent='읽는 중…';
+  try{const buf=await f.arrayBuffer();
+   if(/\.docx$/i.test(f.name)){const m=await loadMammoth();im.value=(await m.extractRawText({arrayBuffer:buf})).value}
+   else if(/\.(hwp|hwpx|pdf|doc)$/i.test(f.name)){msg.textContent='HWP·PDF·DOC는 아직 못 읽어요. 텍스트(.txt)로 저장하거나 본문을 복사해 붙여 넣어 주세요.';return}
+   else im.value=decodeFile(buf);
+   msg.textContent=f.name+' 불러옴';off=new Set();run()}catch(x){msg.textContent='파일을 읽지 못했어요. 본문을 복사해 붙여 넣어 주세요.'}});
+ $('#mx').onclick=closeModal;
+ $('#go').onclick=()=>{if(!A)return;const r=buildPlay(A.L,A.cand.map(c=>c.name).filter(n=>!off.has(n)));if(!r.blocks.length)return;snap();S.chars=r.chars;S.blocks=r.blocks;spot=null;roleChar=null;closeModal();setView('edit');renderAll();save()}};
+$('#bNew').onclick=()=>{openModal(`<h3>새 대본을 시작할까요?</h3><p>지금 대본은 지워지지만 되돌리기로 한 번 복구할 수 있어요. 필요하면 먼저 내보내기로 보관하세요.</p><div class="row"><button class="hbtn" id="smp">예시 대본 다시 불러오기</button><button class="hbtn" id="mx">취소</button><button class="hbtn pri" id="go">새로 시작</button></div>`);
+ $('#mx').onclick=closeModal;$('#smp').onclick=()=>{snap();S=sample();spot=null;closeModal();renderAll();save()};
+ $('#go').onclick=()=>{snap();S={title:'',chars:[],blocks:[{id:uid(),type:'act',text:'1막'},{id:uid(),type:'scene',text:'1장'},{id:uid(),type:'line',charId:null,text:''}]};spot=null;closeModal();renderAll(S.blocks[2].id,0);save()}};
+
+$('#help').innerHTML=[['Enter','다음 대사 (화자 자동 제안)'],['Shift+Enter','대사 안에서 줄바꿈'],[ALT+'1~9','현재 줄의 인물 지정'],['이름:','줄 맨 앞에 입력하면 인물 지정·자동 등록'],['Tab','대사 ↔ 지문 전환'],['빈 대사에서 Enter','지문으로 전환'],[ALT+'↑/↓','블록 위아래 이동'],[ALT+'Z','되돌리기']].map(([k,t])=>`<li><kbd>${esc(k)}</kbd>${esc(t)}</li>`).join('');
+
+S=load();try{const w=localStorage.getItem(K+'-nw');if(w){$('#nw').value=w;document.documentElement.style.setProperty('--namew',w+'em')}}catch(e){}
+renderAll();stat('저장됨 · 이 브라우저');
+try{const v=localStorage.getItem(K+'-view');if(v==='gw'||v==='role')setView(v)}catch(e){}
+if(document.fonts)document.fonts.ready.then(()=>page.querySelectorAll('textarea').forEach(grow));
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>page.querySelectorAll('textarea').forEach(grow),150)});
+}
+</script>
+</body>
+</html>
