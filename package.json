@@ -2,21 +2,20 @@
   "name": "makgan",
   "version": "0.2.0",
   "description": "막간 — 희곡 전용 대사 블록 에디터",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "dev": "node node_modules/vite/bin/vite.js",
+    "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:watch": "node node_modules/vitest/vitest.mjs",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "check:browser": "node scripts/browser-check.mjs"
   },
   "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.11",
     "jsdom": "^29.1.1",
+    "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
