@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>막간</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+ <h1>막간 <small>희곡 전용 대사 블록 에디터</small></h1>
+ <span id="status">불러오는 중…</span>
+ <button class="hbtn" id="bExport">내보내기</button>
+ <button class="hbtn" id="bImport">가져오기</button>
+ <button class="hbtn" id="bNew">새 대본</button>
+</header>
+<main>
+ <div>
+  <div class="tools">
+   <button class="hbtn" data-add="act">+ 막</button>
+   <button class="hbtn" data-add="scene">+ 장</button>
+   <button class="hbtn" data-add="dir">+ 지문</button>
+   <button class="hbtn pri" data-add="line">+ 대사</button>
+   <button class="hbtn" id="bUndo">되돌리기</button>
+   <div class="seg" role="group" aria-label="보기 방식"><button data-view="edit" aria-pressed="true">워드 보기</button><button data-view="gw" aria-pressed="false">원고지 보기</button><button data-view="role" aria-pressed="false">인물별 보기</button></div>
+   <label>인물 칸 너비 <input type="range" id="nw" min="3.5" max="9" step="0.5" value="5.5"></label>
+  </div>
+  <div class="sheet">
+   <input id="title" aria-label="작품 제목" placeholder="작품 제목">
+   <p class="sub" id="sub"></p>
+   <div id="page"></div>
+  </div>
+  <div id="gwv"></div>
+  <div id="rolev"></div>
+ </div>
+ <aside>
+  <section class="card"><h2>등장인물 <span id="ccount"></span></h2><div id="chars"></div>
+   <form class="addc" id="addc"><input id="newc" placeholder="새 인물 이름" aria-label="새 인물 이름"><button class="hbtn">추가</button></form></section>
+  <section class="card"><h2>분량</h2><div id="sum"></div><div id="stats"></div>
+   <details class="cfg"><summary>분량 구분 기준 바꾸기</summary>
+    <label>분당 대사 글자 수 <input type="number" id="cpm" min="50" max="600" step="10"></label>
+    <label>단막극 상한 (분) <input type="number" id="cshort" min="5" max="300" step="5"></label>
+    <label>장막극 하한 (분) <input type="number" id="clong" min="10" max="400" step="5"></label>
+    <p class="note">예상 공연 시간은 대사 글자 수(공백·괄호 속 지시 제외) ÷ 분당 글자 수로 계산한 대략치예요. 지문의 동작·침묵 시간은 빠져 있어요.</p></details></section>
+  <section class="card"><h2>구조</h2><div class="outline" id="outline"></div></section>
+  <section class="card"><h2>단축키</h2><ul class="help" id="help"></ul>
+   <p class="note">처음 열면 예시 대본 「막차」(창작 예시)가 들어 있어요. 작성 내용은 이 브라우저에만 저장됩니다.</p></section>
+ </aside>
+</main>
+<div id="pick" role="menu"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

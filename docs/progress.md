@@ -14,3 +14,14 @@
 ## 2026-12-03 — Claude Code로 개발 이전 준비 (중간 제출)
 - 프로젝트 폴더 구조 정리, `CLAUDE.md`(개발 맥락), `README.md` 작성.
 - 다음 작업: MVP를 TypeScript + Vite로 이식, 파서·원고지 배치 단위 테스트.
+
+## 2026-12-03 — TypeScript + Vite 이식 시작 (진행 중)
+- git 저장소 초기화, 첫 커밋.
+- Vite 8 + TypeScript 7 + Vitest 5 설정, mammoth를 npm 의존성으로 추가(CDN 대신 번들 예정, 오프라인 우선).
+- `src/core/`에 UI와 분리된 순수 모듈 작성(프로토타입 로직 그대로 이식):
+  model, sample, speaker(6.3, FR-SP-01), colon(6.4, FR-SP-03), manuscript(6.6, FR-LN-02·FR-VW-02),
+  metrics(6.7, FR-LN-01~06), importer(6.5, FR-IM-01~08), exporter(FR-EX-01, FR-RV-02~07),
+  editor(FR-BO-*), history(FR-BO-09), storage(키 `heegok-mvp-v1` 유지).
+- `index.html`·`src/styles.css`: 프로토타입 마크업·CSS 복사.
+- 남은 일: `src/ui/app.ts`(DOM 이식)와 `src/main.ts`, 단위 테스트(기대값 + 프로토타입 원본과의 차등 테스트),
+  `src/__fixtures__`, 타입 검사·빌드 확인. 아직 테스트·빌드는 돌려 보지 않았음.
