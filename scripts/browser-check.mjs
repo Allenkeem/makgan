@@ -173,6 +173,41 @@ await check('말투 점검: 2장에서 반말로 바뀐 수진의 장별 변화 
   await page.screenshot({ path: resolve(figures, 'voice-drift.png') });
 });
 
+await check('설정 노트: 2장에서 막혔을 때 질문 받기 + 캡처', async () => {
+  await page.click('[data-view="edit"]');
+  await page.click('#bImport');
+  await page.setInputFiles('#fl', resolve(root, 'demo/makcha-demo.txt'));
+  await page.waitForFunction(() => document.querySelector('#fmsg')?.textContent?.includes('불러옴'));
+  await page.click('#go');
+  await page.locator('#page .blk textarea', { hasText: '라면 진짜 맛있다' }).click(); // 2장에 커서
+  await page.click('[data-view="notes"]');
+  await page.click('#ask');
+  const qs = await page.locator('#notesv .qtext').allTextContents();
+  assert(qs.length === 3 && qs[0].startsWith('2장'), JSON.stringify(qs));
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: resolve(figures, 'notes-questions.png') });
+});
+
+await check('설정 노트: 질문에 답하고 카드를 추가하면 충돌 4건 + 캡처', async () => {
+  // "수진은 경호에게 어떤 말투를 쓰나요?" 가 나올 때까지 질문을 넘긴다
+  for (let k = 0; k < 8 && !(await page.locator('#notesv .qcard', { hasText: '수진은 경호에게' }).count()); k++) await page.click('#ask');
+  await page.locator('#notesv .qcard', { hasText: '수진은 경호에게' }).locator('[data-val="존댓말"]').click();
+  await page.fill('#nadd input[name="title"]', '첫차');
+  await page.click('#nadd button');
+  const titles = await page.locator('#notesv .cftitle').allTextContents();
+  assert(titles.length === 4, JSON.stringify(titles));
+  await page.locator('#notesv .nsec').nth(1).scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, -120));
+  await page.screenshot({ path: resolve(figures, 'notes-conflicts.png') });
+  await page.locator('#notesv h4', { hasText: '인물' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: resolve(figures, 'notes-cards.png') });
+});
+
+await check('설정 노트: 근거 링크를 누르면 워드 보기의 그 줄로', async () => {
+  await page.locator('#notesv .cf .nev').first().click();
+  assert(await page.evaluate(() => document.body.className === '' && document.activeElement?.tagName === 'TEXTAREA'), '이동 실패');
+});
+
 await check('페이지 오류 없음', async () => {
   assert(errors.length === 0, errors.join(' | '));
 });

@@ -17,8 +17,9 @@ import { analyze, buildPlay, decodeFile, fileKind, type Analysis } from '../core
 import { getPref, loadScript, saveScript, setPref } from '../core/storage';
 import { LEVELS, LEVEL_LABEL, analyzeVoice, type VoiceReport } from '../core/voice';
 import { extractDocxText } from './docx';
+import { createNotesView } from './notesView';
 
-type View = 'edit' | 'gw' | 'role';
+type View = 'edit' | 'gw' | 'role' | 'notes';
 
 const esc = (s: unknown) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -163,6 +164,7 @@ export function startApp(): void {
     renderSide();
     if (view === 'gw') renderGW();
     if (view === 'role') renderRole();
+    if (view === 'notes') notesView.render();
   }
   let sideT: ReturnType<typeof setTimeout> | undefined;
   const sideLater = () => {
@@ -248,16 +250,28 @@ export function startApp(): void {
       return;
     }
     const g = t.closest<HTMLElement>('[data-go]');
-    if (g) {
-      const id = g.dataset.go!;
-      setView('edit');
-      const el = page.querySelector(`[data-id="${id}"]`);
-      if (el) {
-        el.scrollIntoView({ block: 'center' });
-        focusBlock(id, 0);
-      }
-    }
+    if (g) goToBlock(g.dataset.go!);
   });
+  /** 다른 보기에서 워드 보기의 그 블록으로 이동 */
+  function goToBlock(id: string) {
+    setView('edit');
+    const el = page.querySelector(`[data-id="${id}"]`);
+    if (el) {
+      el.scrollIntoView({ block: 'center' });
+      focusBlock(id, 0);
+    }
+  }
+
+  /* ── 설정 노트 보기 (FR-NT·FR-QS·FR-CF) ── */
+  const notesView = createNotesView({ root: $('#notesv'), script: () => S, snap, save, goTo: goToBlock, currentBlock: () => cur });
+  /** 대본을 통째로 바꿀 때: 이전 대본의 설정 노트와 질문 상태를 비운다(인물 id가 모두 바뀜) */
+  const resetNotes = () => {
+    delete S.notes;
+    delete S.qa;
+    delete S.okConflicts;
+    notesView.reset();
+  };
+
   $('#rolev').addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.id === 'rcue') roleCue = t.checked;
@@ -284,7 +298,9 @@ export function startApp(): void {
     view = v;
     document.body.classList.toggle('gw', v === 'gw');
     document.body.classList.toggle('role', v === 'role');
+    document.body.classList.toggle('notes', v === 'notes');
     if (v === 'role') renderRole();
+    if (v === 'notes') notesView.render();
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     if (v === 'gw') renderGW();
     else growAll();
@@ -651,6 +667,7 @@ export function startApp(): void {
       snap();
       S.chars = r.chars;
       S.blocks = r.blocks;
+      resetNotes();
       spot = null;
       roleChar = null;
       closeModal();
@@ -668,6 +685,7 @@ export function startApp(): void {
     $('#smp').onclick = () => {
       snap();
       S = sample();
+      notesView.reset();
       spot = null;
       closeModal();
       renderAll();
@@ -676,6 +694,7 @@ export function startApp(): void {
     $('#go').onclick = () => {
       snap();
       S = emptyScript(uid);
+      notesView.reset();
       spot = null;
       closeModal();
       renderAll(S.blocks[2].id, 0);
@@ -707,7 +726,7 @@ export function startApp(): void {
   renderAll();
   stat('저장됨 · 이 브라우저');
   const v = getPref(store, '-view');
-  if (v === 'gw' || v === 'role') setView(v);
+  if (v === 'gw' || v === 'role' || v === 'notes') setView(v);
   document.fonts?.ready.then(growAll);
   let rz: ReturnType<typeof setTimeout> | undefined;
   addEventListener('resize', () => {
