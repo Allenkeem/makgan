@@ -81,8 +81,14 @@ export interface VoiceOptions {
   driftThreshold: number;
   /** 장별 변화를 재려면 그 장과 나머지 장에 각각 판정된 문장이 이만큼은 있어야 한다 */
   minSceneSentences: number;
+  /**
+   * 상대별 분포(FR-CF-02). 켜면 P(말투 | 인물, 상대)를 쓰고, 그 상대에게 한 문장(자기 제외)이
+   * minPairSentences보다 적으면 인물 전체 분포로 물러선다(back-off).
+   */
+  byAddressee: boolean;
+  minPairSentences: number;
 }
-export const DEFAULT_VOICE: VoiceOptions = { alpha: 1, threshold: 3, driftThreshold: 1, minSceneSentences: 3 };
+export const DEFAULT_VOICE: VoiceOptions = { alpha: 1, threshold: 3, driftThreshold: 1, minSceneSentences: 3, byAddressee: false, minPairSentences: 5 };
 
 export interface VoiceFlag {
   blockId: string;
@@ -93,8 +99,12 @@ export interface VoiceFlag {
   prob: number;
   /** 놀람도 −log₂ prob */
   bits: number;
-  /** 그 인물의 가장 흔한 말투 */
+  /** 그 인물의(상대별이면 그 상대에게의) 가장 흔한 말투 */
   usual: Level;
+  /** 말한 상대(같은 장면에서 직전에 말한 다른 인물) */
+  addressee: string | null;
+  /** 상대별 분포로 판단했으면 true, 인물 전체 분포로 물러섰으면 false */
+  byPair: boolean;
 }
 
 export interface VoiceDrift {
@@ -131,8 +141,9 @@ export const mostCommon = (c: Counts): Level =>
 export function analyzeVoice(s: Script, options: Partial<VoiceOptions> = {}): VoiceReport {
   const o = { ...DEFAULT_VOICE, ...options };
   // 1) 대사마다 문장을 나누고 말투를 판정, 장 머리글과 함께 모은다
-  type Item = { blockId: string; charId: string; scene: string; sentence: string; level: Level };
+  type Item = { blockId: string; charId: string; scene: string; sentence: string; level: Level; addressee: string | null };
   const items: Item[] = [];
+  const to = addressees(s);
   let act = '';
   let scene = '';
   for (const b of s.blocks) {
@@ -144,7 +155,7 @@ export function analyzeVoice(s: Script, options: Partial<VoiceOptions> = {}): Vo
       const head = [act, scene].filter(Boolean).join(' · ');
       for (const rs of splitSentences(b.text)) {
         const level = classifySentence(rs);
-        if (level) items.push({ blockId: b.id, charId: b.charId, scene: head, sentence: rs.text, level });
+        if (level) items.push({ blockId: b.id, charId: b.charId, scene: head, sentence: rs.text, level, addressee: to.get(b.id) ?? null });
       }
     }
   }
@@ -152,16 +163,24 @@ export function analyzeVoice(s: Script, options: Partial<VoiceOptions> = {}): Vo
   // 2) 인물별 분포
   const profile: Record<string, Counts> = {};
   for (const it of items) (profile[it.charId] ||= zero())[it.level]++;
+  const pairProfile: Record<string, Counts> = {};
+  for (const it of items) if (it.addressee) (pairProfile[it.charId + '>' + it.addressee] ||= zero())[it.level]++;
 
-  // 3) 문장별 놀람도(leave-one-out)
+  // 3) 문장별 놀람도(leave-one-out). 상대별이면 그 상대에게 한 문장이 충분할 때만 상대별 분포
   const flags: VoiceFlag[] = [];
   for (const it of items) {
-    const c = { ...profile[it.charId] };
+    let c = { ...profile[it.charId] };
+    let byPair = false;
+    const pc = o.byAddressee && it.addressee ? pairProfile[it.charId + '>' + it.addressee] : undefined;
+    if (pc && total(pc) - 1 >= o.minPairSentences) {
+      c = { ...pc };
+      byPair = true;
+    }
     c[it.level]--;
     const prob = smooth(c, o.alpha)[it.level];
     const bits = -Math.log2(prob);
     if (bits >= o.threshold)
-      flags.push({ blockId: it.blockId, charId: it.charId, sentence: it.sentence, level: it.level, prob, bits, usual: mostCommon(c) });
+      flags.push({ blockId: it.blockId, charId: it.charId, sentence: it.sentence, level: it.level, prob, bits, usual: mostCommon(c), addressee: it.addressee, byPair });
   }
 
   // 4) 장별 변화: KL(그 장 ‖ 나머지)
@@ -191,4 +210,30 @@ export function analyzeVoice(s: Script, options: Partial<VoiceOptions> = {}): Vo
     }
   }
   return { profile, flags, drift };
+}
+
+/**
+ * 대사마다 말한 상대: 같은 장면에서 직전에 말한 다른 인물, 없으면 바로 뒤에 말하는 다른 인물.
+ * 두 사람이 주고받는 장면에서는 대체로 맞고, 여럿이 말하는 장면에서는 근사치다.
+ */
+export function addressees(s: Script): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  const isBreak = (t: string) => t === 'scene' || t === 'act';
+  s.blocks.forEach((b, i) => {
+    if (b.type !== 'line' || !b.charId) return;
+    let who: string | null = null;
+    for (let j = i - 1; j >= 0 && !isBreak(s.blocks[j].type); j--) {
+      const x = s.blocks[j];
+      if (x.type === 'line' && x.charId && x.charId !== b.charId) {
+        who = x.charId;
+        break;
+      }
+    }
+    for (let j = i + 1; !who && j < s.blocks.length && !isBreak(s.blocks[j].type); j++) {
+      const x = s.blocks[j];
+      if (x.type === 'line' && x.charId && x.charId !== b.charId) who = x.charId;
+    }
+    out.set(b.id, who);
+  });
+  return out;
 }

@@ -33,6 +33,42 @@ export interface Script {
   chars: Character[];
   blocks: Block[];
   cfg?: Partial<LengthConfig>;
+  /** 설정 노트(FR-NT). 없으면 빈 노트. 인물·장면 카드는 사실을 처음 적을 때 저장된다 */
+  notes?: Note[];
+  /** 질문 카드 피드백(FR-QS-03) */
+  qa?: QaState;
+  /** 작가가 "의도한 변화"로 표시한 충돌 id(FR-CF-05) */
+  okConflicts?: string[];
+}
+
+export type NoteKind = 'char' | 'place' | 'prop' | 'scene' | 'other';
+
+export interface Fact {
+  /** 항목. 두 인물 사이의 사실은 상대 인물 id를 붙인다: "관계:<id>", "말투:<id>", "이름:<id>" */
+  key: string;
+  value: string;
+  from: 'writer' | 'answer';
+}
+
+export interface Note {
+  id: string;
+  kind: NoteKind;
+  title: string;
+  aliases: string[];
+  facts: Fact[];
+  memo: string;
+  /** 인물 카드일 때 */
+  charId?: string;
+  /** 장면 카드일 때: 장 블록 id (장이 없는 구간은 그 막 블록 id 또는 'start') */
+  sceneId?: string;
+}
+
+export interface QaState {
+  /** "필요 없어요"로 다시 묻지 않을 질문 id */
+  dismissed: string[];
+  asked: number;
+  answered: number;
+  later: number;
 }
 
 /** 제안서 9.1이 이 키를 언급한다. 바꾸면 제안서도 고칠 것. */
