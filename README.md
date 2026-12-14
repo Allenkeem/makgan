@@ -11,7 +11,7 @@ Node.js 20 이상이 필요하다.
 ```bash
 npm install
 npm run dev        # 개발 서버 (주소가 터미널에 나온다)
-npm test           # 단위 테스트 81개
+npm test           # 단위 테스트 114개
 npm run build      # dist/ 에 배포용 파일
 ```
 
@@ -24,6 +24,15 @@ npm run build      # dist/ 에 배포용 파일
 | ![워드 보기](figures/word-view.png) | ![원고지 보기](figures/manuscript-view.png) | ![인물별 보기](figures/role-view.png) |
 
 .docx 가져오기 확인 단계: ![가져오기](figures/import-docx.png)
+
+### 말투 점검 (AI 보조, 선택)
+인물별 보기에서 "말투 점검"을 켜면, 대본 안에서 그 인물이 평소 쓰는 말투(합쇼체·해요체·반말 분포)를 보여 주고
+평소와 다른 문장과 말투가 바뀐 장을 표시한다. 표시만 하고 본문은 바꾸지 않는다.
+`demo/voice-demo.txt`를 가져오기로 불러오면 바로 볼 수 있다.
+
+| 평소와 다른 문장 | 장별 말투 변화 |
+|---|---|
+| ![말투 다름](figures/voice-check.png) | ![말투 변화](figures/voice-drift.png) |
 
 ## 폴더 구성
 | 경로 | 내용 |
@@ -45,7 +54,8 @@ npm run build      # dist/ 에 배포용 파일
 - 기존 대본 가져오기(.txt, .docx, 붙여넣기)와 구조 자동 인식
 - 텍스트 내보내기, 브라우저 자동 저장, 되돌리기
 
-- TypeScript + Vite 본 구현, 단위 테스트 81개(프로토타입과의 차등 테스트 포함), 실제 Chrome 확인
+- TypeScript + Vite 본 구현, 단위 테스트 114개(프로토타입과의 차등 테스트 포함), 실제 Chrome 확인
+- 말투 점검(AI 보조) 1단계: 어미 기반 말투 판정, 놀람도·KL divergence로 평소와 다른 문장·장 표시
 
 **계획 (다음 단계)**
 - .docx / .hwpx / PDF 내보내기

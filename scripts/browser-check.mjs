@@ -150,6 +150,29 @@ await check('EUC-KR .txt 가져오기', async () => {
   await page.keyboard.press('Escape');
 });
 
+await check('말투 점검(AI 보조): 데모 대본에서 역무원의 실수 한 줄 표시 + 캡처', async () => {
+  await page.click('#bImport');
+  await page.setInputFiles('#fl', resolve(root, 'demo/voice-demo.txt'));
+  await page.waitForFunction(() => document.querySelector('#fmsg')?.textContent?.includes('불러옴'));
+  await page.click('#go');
+  await page.click('[data-view="role"]');
+  if (!(await page.isChecked('#rvoice'))) await page.check('#rvoice');
+  await page.locator('#rolev [data-rc]', { hasText: '역무원' }).click();
+  const flags = await page.locator('#rolev .vflag').allTextContents();
+  assert(flags.length === 1 && flags[0].includes('셔터 내리니까 빨리들 나가라'), JSON.stringify(flags));
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.screenshot({ path: resolve(figures, 'voice-check.png') });
+});
+
+await check('말투 점검: 2장에서 반말로 바뀐 수진의 장별 변화 표시 + 캡처', async () => {
+  await page.locator('#rolev [data-rc]', { hasText: '수진' }).click();
+  const drift = page.locator('#rolev .vdrift', { hasText: '반말' });
+  assert((await drift.count()) === 1, `변화 표시 ${await drift.count()}개`);
+  await drift.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, -260));
+  await page.screenshot({ path: resolve(figures, 'voice-drift.png') });
+});
+
 await check('페이지 오류 없음', async () => {
   assert(errors.length === 0, errors.join(' | '));
 });

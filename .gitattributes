@@ -1,2 +1,3 @@
 # 회귀 자료는 바이트 그대로 보관(EUC-KR 해독·줄바꿈 처리 테스트용)
 src/__fixtures__/** -text
+demo/** -text

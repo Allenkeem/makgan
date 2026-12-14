@@ -1,6 +1,8 @@
 import { STORAGE_KEY, type Script } from './model';
 
 type KV = Pick<Storage, 'getItem' | 'setItem'>;
+/** 보기 방식 / 인물 칸 너비 / 말투 점검 켜짐 */
+export type PrefKey = '-view' | '-nw' | '-voice';
 
 /** 저장된 대본을 읽는다. 없거나 깨졌으면 null(호출 쪽에서 예시 대본을 쓴다). */
 export function loadScript(store: KV | null | undefined): Script | null {
@@ -27,8 +29,8 @@ export function saveScript(store: KV | null | undefined, s: Script): boolean {
   }
 }
 
-/** 보기 방식·인물 칸 너비 같은 부가 설정 (FR-VW-04, FR-ED-03). */
-export function getPref(store: KV | null | undefined, suffix: '-view' | '-nw'): string | null {
+/** 보기 방식·인물 칸 너비·말투 점검 같은 부가 설정 (FR-VW-04, FR-ED-03, FR-AI-01). */
+export function getPref(store: KV | null | undefined, suffix: PrefKey): string | null {
   try {
     return store?.getItem(STORAGE_KEY + suffix) ?? null;
   } catch {
@@ -36,7 +38,7 @@ export function getPref(store: KV | null | undefined, suffix: '-view' | '-nw'): 
   }
 }
 
-export function setPref(store: KV | null | undefined, suffix: '-view' | '-nw', v: string): void {
+export function setPref(store: KV | null | undefined, suffix: PrefKey, v: string): void {
   try {
     store?.setItem(STORAGE_KEY + suffix, v);
   } catch {

@@ -25,13 +25,15 @@
 - `docs/proposal.txt` — 제품 제안서(영어 Part A + 한국어 Part B). 기능 요구사항 번호(FR-…)의 기준 문서.
 - `src/` — 본 코드(TypeScript + Vite). 프로토타입과 동작이 같다는 것을 차등 테스트로 확인했다.
   - `src/core/` — UI와 분리된 순수 모듈: model, sample, speaker(6.3), colon(6.4), importer(6.5),
-    manuscript(6.6), metrics(6.7), exporter, editor(블록 조작), history, storage.
+    manuscript(6.6), metrics(6.7), exporter, editor(블록 조작), history, storage,
+    voice(6.10, 말투 점검 FR-AI-01 1단계).
   - `src/ui/app.ts` — DOM 화면(프로토타입 DOM 코드 이식), `src/ui/docx.ts` — mammoth 지연 로드.
   - `src/__tests__/` — Vitest. `equivalence.test.ts`는 `prototype/index.html`의 원본 함수를 잘라 실행해
     TS 이식본과 결과를 비교한다(회귀 자료 + 시드 고정 무작위 입력). 프로토타입을 고치면 이 테스트가 깨진다.
   - `src/__fixtures__/` — 가져오기 회귀 자료(콜론·탭·이름 줄·공백 형식, EUC-KR, .docx).
 - `index.html` — Vite 진입점(프로토타입 마크업과 같음). `src/styles.css` — 프로토타입 CSS(아래 레이아웃 수정 1건).
 - `scripts/browser-check.mjs` — 설치된 Chrome/Edge로 실제 브라우저 확인 + `figures/` 캡처.
+- `demo/voice-demo.txt` — 말투 점검 데모 대본(가져오기로 불러옴). 역무원의 실수 한 줄 + 2장에서 반말로 바뀐 두 사람.
 - `docs/progress.md` — 날짜별 진행 기록. 작업을 마칠 때마다 한 항목 추가.
 - `figures/` — 스크린샷·비교 이미지.
 
@@ -50,6 +52,9 @@
 - 가져오기: 붙여넣기 / .txt / .docx(mammoth.js), UTF-8→EUC-KR 폴백, 인물 후보 빈도 분석 + 확인 단계.
 - 내보내기: 탭 구분 텍스트.
 - 저장: localStorage 키 `heegok-mvp-v1` (제안서 9.1이 이 키를 언급하므로 바꾸면 제안서도 고칠 것).
+- 말투 점검 1단계(FR-AI-01 v1, 2026-12-14): 인물별 보기의 "말투 점검 · AI 보조" 체크(기본 꺼짐, `heegok-mvp-v1-voice`에 기억).
+  어미로 합쇼체/해요체/반말 판정 → 놀람도 −log₂P(말투|인물)(leave-one-out, +1 평활화) 3비트 이상 표시,
+  장별 KL(그 장‖나머지) 1비트 이상 표시. 표시만 하고 본문은 바꾸지 않는다. 강의 연결: 2강 정보 이론(self-information, KL), 5강 KL.
 
 알고리즘 상세(화자 제안 6.3, 콜론 입력 6.4, 가져오기 파이프라인 6.5, 원고지 배치 6.6, 공연 시간 6.7)는
 proposal.txt 6장과 prototype 코드가 같은 기준이다. 옮길 때 동작을 바꾸지 말고 그대로 이식한 뒤 테스트로 고정한다.
@@ -75,6 +80,10 @@ proposal.txt 6장과 prototype 코드가 같은 기준이다. 옮길 때 동작�
 ## 아직 검증 안 된 것
 - 제안서 시나리오 S3의 수치(18,400자, 112매, 47분)는 예시로 지어낸 값이다.
 - 단막극 상한 60분, 분당 250자는 임의로 정한 기본값이다(장막 90분만 국립극단 기준).
+
+## 기말 제출물 (강의계획서)
+- 구현 파일, 기술 보고서, 데모 영상(5분). 평가: 문제 정의 명확성, 기술 구현, 결과 분석, 발표 품질, 보고서 완성도.
+- 개인 프로젝트 요건이 "AI 기반 해결책을 제안하거나 구현"이라 FR-AI-01 1단계를 구현했다. 2단계(LLM 퓨샷)는 설계·비교 계획으로 보고서에.
 
 ## 다음 단계 (proposal.txt 11.4 로드맵 2단계 우선)
 1. ~~MVP를 `src/`로 이식~~ (2026-12-04 완료)

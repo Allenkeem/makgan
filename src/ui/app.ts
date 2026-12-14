@@ -15,6 +15,7 @@ import {
 import { exportText, roleItems, roleText } from '../core/exporter';
 import { analyze, buildPlay, decodeFile, fileKind, type Analysis } from '../core/importer';
 import { getPref, loadScript, saveScript, setPref } from '../core/storage';
+import { LEVELS, LEVEL_LABEL, analyzeVoice, type VoiceReport } from '../core/voice';
 import { extractDocxText } from './docx';
 
 type View = 'edit' | 'gw' | 'role';
@@ -45,6 +46,8 @@ export function startApp(): void {
   let roleChar: string | null = null;
   let roleCue = true;
   let roleDir = true;
+  /** 말투 점검(FR-AI-01 v1). AI 보조 기능이라 기본은 꺼짐 */
+  let voiceOn = getPref(store, '-voice') === '1';
 
   const ch = (id: string | null | undefined) => charById(S, id);
   const idx = (id: string | null | undefined) => indexOfBlock(S, id);
@@ -181,11 +184,17 @@ export function startApp(): void {
     const lines = it.filter((x) => x.k === 'line');
     const scenes = [...new Set(lines.map((x) => x.h))];
     const len = lines.reduce((a, x) => a + [...x.b.text.replace(/\s/g, '')].length, 0);
+    const V: VoiceReport | null = voiceOn ? analyzeVoice(S) : null;
+    const pct = (p: number) => `${Math.round(p * 100)}%`;
     let h = '';
     let last: string | null = null;
     it.forEach((x) => {
       if (x.h !== last) {
-        h += `<p class="rh">${esc(x.h || '장 구분 없음')}</p>`;
+        const d = V?.drift.find((v) => v.charId === c.id && v.scene === x.h);
+        const badge = d
+          ? ` <span class="vdrift" title="KL(이 장 ‖ 나머지 장) = ${d.bits.toFixed(2)}비트">이 장에서 말투 변화 · ${LEVEL_LABEL[d.rising]} 쪽으로 (${d.bits.toFixed(1)}비트)</span>`
+          : '';
+        h += `<p class="rh">${esc(x.h || '장 구분 없음')}${badge}</p>`;
         last = x.h;
       }
       if (x.k === 'dir') {
@@ -193,12 +202,31 @@ export function startApp(): void {
         return;
       }
       const q = roleCue && x.cue ? `<span class="rr cue"><b>${esc(ch(x.cue.charId)?.name || '?')}</b><span>${esc(x.cue.text)}</span></span>` : '';
-      h += `<button class="rl" data-go="${x.b.id}">${q}<span class="rr me"><b>${esc(c.name)}</b><span>${esc(x.b.text)}</span></span></button>`;
+      const flags = V ? V.flags.filter((f) => f.blockId === x.b.id && f.charId === c.id) : [];
+      const fl = flags
+        .map(
+          (f) =>
+            `<span class="vflag">말투 다름 · “${esc(f.sentence)}”는 ${LEVEL_LABEL[f.level]}. 평소엔 ${LEVEL_LABEL[f.usual]}이고, 이 인물이 ${LEVEL_LABEL[f.level]}을 쓸 확률은 ${pct(f.prob)} (놀람도 ${f.bits.toFixed(1)}비트)</span>`,
+        )
+        .join('');
+      h += `<button class="rl${flags.length ? ' vhit' : ''}" data-go="${x.b.id}">${q}<span class="rr me"><b>${esc(c.name)}</b><span>${esc(x.b.text)}</span></span>${fl}</button>`;
     });
-    box.innerHTML = `<div class="rsheet"><div class="rchips">${used.map((u) => `<button data-rc="${u.id}" aria-pressed="${u.id === roleChar}"><span class="dot" style="--c:${u.color}"></span>${esc(u.name)}</button>`).join('')}</div>
+    const nFlags = (id: string) => (V ? V.flags.filter((f) => f.charId === id).length : 0);
+    const prof = V?.profile[c.id];
+    const profN = prof ? prof.formal + prof.polite + prof.plain : 0;
+    const voiceBox = V
+      ? `<div class="vprof"><b>평소 말투</b> ${
+          profN
+            ? LEVELS.map((l) => `<span class="vbar"><i style="width:${(prof![l] / profN) * 100}%"></i></span>${LEVEL_LABEL[l]} ${pct(prof![l] / profN)}`).join(' · ') +
+              ` <span class="gnote">(말투를 판정한 문장 ${profN}개)</span>`
+            : '<span class="gnote">말투를 판정할 수 있는 문장이 아직 없어요.</span>'
+        }<p class="gnote">이 대본에서 이 인물이 쓴 문장 끝 어미의 분포예요. 평소와 다른 문장(놀람도 3비트 이상)과 말투가 바뀐 장을 표시만 하고, 본문은 바꾸지 않아요. 의도한 변화라면 그대로 두세요.</p></div>`
+      : '';
+    box.innerHTML = `<div class="rsheet"><div class="rchips">${used.map((u) => `<button data-rc="${u.id}" aria-pressed="${u.id === roleChar}"><span class="dot" style="--c:${u.color}"></span>${esc(u.name)}${nFlags(u.id) ? `<span class="vcount" title="말투 다름 ${nFlags(u.id)}곳">${nFlags(u.id)}</span>` : ''}</button>`).join('')}</div>
  <div class="rmeta"><span><b>${esc(c.name)}</b> · 대사 ${lines.length}개 · ${len.toLocaleString('ko-KR')}자 · ${scenes.length}개 장 등장</span>
  <label><input type="checkbox" id="rcue" ${roleCue ? 'checked' : ''}>앞 대사(큐)</label><label><input type="checkbox" id="rdir" ${roleDir ? 'checked' : ''}>이름이 나오는 지문</label>
- <button class="hbtn" id="rcopy">배역 대본 복사</button></div>${h}<p class="gnote" style="color:var(--mute);margin-top:18px">줄을 누르면 워드 보기의 그 위치로 이동해요.</p></div>`;
+ <label><input type="checkbox" id="rvoice" ${voiceOn ? 'checked' : ''}>말투 점검 <span class="aitag">AI 보조</span></label>
+ <button class="hbtn" id="rcopy">배역 대본 복사</button></div>${voiceBox}${h}<p class="gnote" style="color:var(--mute);margin-top:18px">줄을 누르면 워드 보기의 그 위치로 이동해요.</p></div>`;
   }
   const currentRoleText = () => (roleChar ? roleText(S, roleChar, { cue: roleCue, dir: roleDir }) : '');
   $('#rolev').addEventListener('click', async (e) => {
@@ -234,6 +262,10 @@ export function startApp(): void {
     const t = e.target as HTMLInputElement;
     if (t.id === 'rcue') roleCue = t.checked;
     if (t.id === 'rdir') roleDir = t.checked;
+    if (t.id === 'rvoice') {
+      voiceOn = t.checked;
+      setPref(store, '-voice', voiceOn ? '1' : '0');
+    }
     renderRole();
   });
 

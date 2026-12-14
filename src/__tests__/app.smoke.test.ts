@@ -93,6 +93,25 @@ describe('화면', () => {
     expect(document.body.className).toBe('');
   });
 
+  it('말투 점검(AI 보조): 기본은 꺼짐, 켜면 표시만 하고 본문은 그대로', () => {
+    $('[data-view="role"]').click();
+    expect($$('#rolev .vflag')).toHaveLength(0);
+    expect($$('#rolev .vcount')).toHaveLength(0);
+    const before = localStorage.getItem(STORAGE_KEY);
+
+    const box = $<HTMLInputElement>('#rvoice');
+    box.checked = true;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    expect($$('#rolev .rchips .vcount').map((b) => b.closest('button')!.textContent)).toEqual(['역무원2']);
+    $<HTMLElement>('#rolev [data-rc] .vcount').closest('button')!.click();
+    const flags = $$('#rolev .vflag').map((f) => f.textContent);
+    expect(flags).toHaveLength(2);
+    expect(flags[0]).toContain('“사람들이 늦는 거지”는 반말');
+    expect($('#rolev .vprof').textContent).toContain('해요체 67%');
+    expect(localStorage.getItem(STORAGE_KEY + '-voice')).toBe('1');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(before); // 대본은 바뀌지 않음
+  });
+
   it('가져오기: 분석 → 확인 → 불러오기', () => {
     $('#bImport').click();
     const im = $<HTMLTextAreaElement>('#im');

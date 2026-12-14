@@ -287,6 +287,10 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
     FR-AI-01 Voice consistency check: flag lines whose register (honorific
              level, sentence endings, vocabulary) deviates from the character's
              established pattern.
+             [v1 implemented 2026-12-14] Statistical version without an LLM:
+             speech level from sentence endings, surprise and per-scene KL
+             divergence (Section 6.10). Opt-in checkbox in the Per-character
+             view; display only. v2 (LLM few-shot judgement) remains planned.
     FR-AI-02 Read-through: text-to-speech playback with a distinct voice per
              character, for checking rhythm and running time.
     FR-AI-03 Import fallback: when rule-based detection leaves many unassigned
@@ -477,6 +481,25 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
     Any change -> status "saving" -> 400 ms debounce -> write to local storage
     -> status "saved (this browser)". If storage throws, status becomes
     "cannot save in browser — use export" and editing continues in memory.
+
+6.10 Voice consistency check, v1 (FR-AI-01)
+    1. Split each LINE into sentences at . ? ! ... and line breaks, after
+       removing parenthetical directions.
+    2. Classify the sentence-final ending: formal (-bnida, -bnikka, -bsida,
+       -sio), polite (-yo, -jyo, "ne"), plain (common hae-che/haera-che
+       endings; -ni/-na/-kka/-ga/-go only with "?"; -ge/-geol only after a
+       rieul batchim). Anything else (noun fragments, adverbs) is unknown and
+       ignored, because fragments are frequent in dialogue.
+    3. Per character, count sentences per level.
+    4. Surprise of a sentence = -log2 P(level | character), where P is
+       estimated from the character's other sentences (leave-one-out) with
+       Laplace (+1) smoothing. Flag when surprise >= 3 bits (P <= 1/8).
+       With smoothing this needs at least five consistent sentences.
+    5. Scene drift = KL(P_scene || P_other scenes) in bits, with +1 smoothing;
+       computed only when the scene and the rest each have >= 3 classified
+       sentences; shown when >= 1 bit, with the level that rose most.
+    6. Display only, in the Per-character view, when the checkbox is on.
+       The script is never modified.
 
 --------------------------------------------------------------------------------
 7. UX ARCHITECTURE AND LAYOUT
@@ -971,6 +994,9 @@ PART B. 한국어 명세
     명시적으로 요청할 때만 실행되며, 확인 없이 본문을 바꾸지 않는다.
     FR-AI-01 말투 일관성 점검: 인물의 평소 패턴(존댓말 수준, 어미, 어휘)에서
              벗어난 대사를 표시한다.
+             [1단계 구현 2026-12-14] LLM 없이 통계로: 문장 끝 어미로 말투를
+             판정하고, 놀람도와 장별 KL divergence로 표시한다(6.10). 인물별
+             보기의 체크 상자로 켜며, 표시만 한다. 2단계(LLM 퓨샷 판단)는 계획.
     FR-AI-02 대본 리딩: 인물마다 다른 목소리로 읽어주는 음성 재생. 리듬과
              공연 시간 확인용.
     FR-AI-03 가져오기 보완: 규칙 기반 인식 후 화자가 정해지지 않은 줄이 많으면
@@ -1156,6 +1182,23 @@ PART B. 한국어 명세
     변경 발생 -> "저장 중" 표시 -> 400ms 대기 -> 브라우저 저장소에 기록 ->
     "저장됨 · 이 브라우저" 표시. 저장소에서 오류가 나면 "브라우저 저장 불가 ·
     내보내기로 보관하세요"를 표시하고 메모리에서 편집을 계속한다.
+
+6.10 말투 일관성 점검 1단계 (FR-AI-01)
+    1. 대사를 괄호 지시를 지운 뒤 . ? ! … 와 줄바꿈으로 문장으로 나눈다.
+    2. 문장 끝 어미로 말투를 판정한다. 합쇼체(-ㅂ니다, -ㅂ니까, -ㅂ시다, -시오),
+       해요체(-요, -죠, "네"), 반말(해체·해라체의 흔한 끝 음절. -니/-나/-까/
+       -가/-고는 물음표가 있을 때만, -게/-걸은 앞 음절이 ㄹ 받침일 때만).
+       그 밖(명사 조각, 부사 등)은 판정하지 않고 뺀다. 희곡 대사에는 조각
+       문장이 많기 때문이다.
+    3. 인물마다 말투별 문장 수를 센다.
+    4. 놀람도 = -log2 P(말투 | 인물). P는 그 문장을 뺀 나머지 문장으로
+       추정하고(leave-one-out) 라플라스(+1) 평활화한다. 3비트 이상(P <= 1/8)
+       이면 "말투 다름"으로 표시한다. 평활화 때문에 같은 말투 문장이 적어도
+       5개는 있어야 표시된다.
+    5. 장별 변화 = KL(그 장의 분포 || 나머지 장의 분포), 비트, +1 평활화.
+       그 장과 나머지에 판정된 문장이 각각 3개 이상일 때만 재고, 1비트
+       이상이면 가장 많이 늘어난 말투와 함께 표시한다.
+    6. 인물별 보기에서 체크 상자를 켰을 때만 표시한다. 본문은 바꾸지 않는다.
 
 --------------------------------------------------------------------------------
 7. UX 구조와 레이아웃
