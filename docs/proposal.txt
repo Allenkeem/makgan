@@ -31,6 +31,10 @@ PART A. ENGLISH SPECIFICATION
     - A writing tool for stage plays in which the basic unit is not a paragraph
       but a "line block" (speaker + dialogue), so that character names never
       have to be typed or aligned by hand.
+    - Because the script is stored as structured data, Makgan can also help
+      when the writer is stuck: it asks questions about what has not been
+      decided yet, keeps the play's setting in linked notes, and shows where
+      the setting contradicts itself. It never writes dialogue (Section 4.12).
 
 0.3 Product type
     - Single-user, offline-first writing application (web).
@@ -71,6 +75,13 @@ PART A. ENGLISH SPECIFICATION
         Actors need only their own lines plus the preceding cue line. Producing
         such a sheet requires manual copying. Existing scripts written in Word or
         plain text cannot be converted into a structured form automatically.
+    P6. The writer gets stuck.
+        Often because something is still undecided: the weather of a scene,
+        what a character wants, what two characters are to each other.
+    P7. The setting contradicts itself.
+        A time fixed in Scene 1 differs in Scene 3; two characters who used
+        honorifics switch to plain speech without a reason. In a long script
+        the writer cannot keep all of this in mind.
 
 1.3 Solution principles
     - Structure first: the script is stored as structured data (blocks), and
@@ -122,6 +133,13 @@ PART A. ENGLISH SPECIFICATION
     S5. Rehearsal sheet
         The director selects an actor's role in the per-character view, turns on
         "cue lines", and copies the role sheet to send to the actor.
+    S6. Stuck in the middle of a scene
+        The writer presses "Ask me questions" in the Notes view. Makgan asks
+        three questions about the current scene ("What is the weather outside
+        the platform?", "Do Sujin and Gyeongho know each other's names?"). The
+        writer answers one; the answer is saved to the scene's note. Later the
+        conflict check shows that Sujin speaks plain language to Gyeongho in
+        Scene 2 although the note says honorific.
 
 --------------------------------------------------------------------------------
 3. SCOPE
@@ -296,6 +314,29 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
     FR-AI-03 Import fallback: when rule-based detection leaves many unassigned
              lines, an LLM proposes speaker assignments for review.
     FR-AI-04 Structure summary: one-sentence summary per scene for the outline.
+
+4.12 Notes, questions and conflict check [MVP2, rule-based; LLM planned]
+    Design: docs/design-notes.md. No external AI in this version; every rule
+    sits behind a component boundary where an LLM can be plugged in later.
+    FR-NT-01 Notes: cards for characters, places, props, scenes and other
+             items; title, aliases, facts (key: value), memo.
+    FR-NT-02 Backlinks: blocks that mention a card's title or alias, grouped
+             by scene, each linking back to the Word view.
+    FR-NT-03 Candidates: time and place from scene titles, props from stage
+             directions; a card is created only when the writer accepts it.
+    FR-QS-01 On request only ("Ask me questions"), three questions, current
+             scene first, each with its evidence blocks.
+    FR-QS-02 Questions come from gaps (weather, time, one-off props, goals,
+             relationships, speech level between two characters, names never
+             spoken, characters who disappear, time between scenes).
+    FR-QS-03 Answer (saved as a fact), Later, or Not needed (never asked
+             again). Counts are kept as the writer's feedback on usefulness.
+    FR-CF-01 Speech level set in a note vs. actual speech to that person.
+    FR-CF-02 Deviation from usual speech level (FR-AI-01), per addressee with
+             back-off to the speaker's overall distribution.
+    FR-CF-03 Different clock times stated for the same item.
+    FR-CF-04 Scene times running backwards without a day change.
+    FR-CF-05 Display only; the writer can mark a conflict as intended.
 
 --------------------------------------------------------------------------------
 5. DATA MODEL
@@ -738,6 +779,9 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
              rehearsal tools (line-memorization mode hiding the role's lines).
     Phase 4: optional AI assistance (voice consistency, read-through TTS,
              import fallback), optional cloud sync.
+    [Re-planned 2026-12-14 for the course deadline] MVP2: notes, questions
+             and conflict check (4.12), rule-based, before Phases 2-3. The
+             LLM version of the question source (RAG over the notes) follows.
 
 11.5 Support and maintenance
     - In-app shortcut card and a sample script on first launch.
@@ -762,6 +806,9 @@ PART B. 한국어 명세
 0.2 한 줄 정의
     - 문단이 아니라 "대사 블록(인물 + 대사)"을 기본 단위로 쓰는 희곡 작성
       도구. 인물명을 손으로 입력하거나 정렬할 필요가 없다.
+    - 대본이 구조화된 데이터로 저장되므로, 작가가 막혔을 때도 돕는다. 아직
+      정하지 않은 것을 질문하고, 설정을 연결된 노트로 정리하고, 설정이
+      부딪히는 곳을 보여 준다. 대사는 절대 대신 쓰지 않는다(4.12).
 
 0.3 제품 유형
     - 1인 사용, 오프라인 우선 작성 애플리케이션(웹).
@@ -798,6 +845,12 @@ PART B. 한국어 명세
         배우에게 필요한 것은 자기 대사와 바로 앞 큐 대사뿐인데, 이를 만들려면
         손으로 복사해야 한다. 워드나 텍스트로 쓴 기존 대본은 구조화된 형태로
         자동 변환할 수 없다.
+    P6. 쓰다가 막힌다.
+        장면의 날씨, 인물이 원하는 것, 두 인물의 관계처럼 아직 정하지 않은
+        것이 있어서 막히는 경우가 많다.
+    P7. 설정이 부딪힌다.
+        1장에서 정한 시각과 3장의 시각이 다르거나, 존댓말을 쓰던 두 사람이
+        설명 없이 반말을 한다. 원고가 길어지면 작가 혼자 다 기억하기 어렵다.
 
 1.3 해결 원칙
     - 구조 우선: 대본을 구조화된 데이터(블록)로 저장하고, 모든 화면 배치는 그
@@ -843,6 +896,12 @@ PART B. 한국어 명세
     S5. 연습용 배역 대본
         연출이 인물별 보기에서 한 배우의 배역을 고르고 "앞 대사(큐)"를 켠 뒤,
         배역 대본을 복사해 배우에게 보낸다.
+    S6. 장면 한가운데서 막혔을 때
+        작가가 설정 노트 보기에서 "막혔을 때 질문 받기"를 누른다. 막간이 지금
+        장면에 대해 질문 세 개를 한다("승강장 밖의 날씨는 어떤가요?", "수진과
+        경호는 서로 이름을 아나요?"). 작가가 하나에 답하면 장면 카드에
+        저장된다. 나중에 충돌 점검이 "설정은 존댓말인데 2장에서 수진이 경호에게
+        반말을 쓴다"고 보여 준다.
 
 --------------------------------------------------------------------------------
 3. 범위
@@ -1003,6 +1062,29 @@ PART B. 한국어 명세
              LLM이 화자 지정을 제안하고 사용자가 검토한다.
     FR-AI-04 구조 요약: 목차에 장별 한 문장 요약을 붙인다.
 
+4.12 설정 노트·질문 카드·충돌 점검 [MVP2, 규칙 기반 / LLM은 계획]
+    설계: docs/design-notes.md. 이번 버전은 외부 AI 없이 만든다. 규칙마다 부품
+    경계를 두어 나중에 LLM을 끼울 수 있게 한다.
+    FR-NT-01 설정 노트: 인물·장소·소품·장면·기타 카드. 제목, 별칭, 사실
+             (항목: 값), 메모.
+    FR-NT-02 자동 연결: 카드 제목·별칭이 나오는 블록을 장면별로 보여 주고,
+             누르면 워드 보기의 그 줄로 간다.
+    FR-NT-03 후보 찾기: 장 제목에서 시간·장소, 지문에서 소품 후보를 뽑는다.
+             작가가 받아들여야 카드가 된다.
+    FR-QS-01 요청할 때만("막혔을 때 질문 받기"), 질문 3개, 지금 장면 먼저,
+             질문마다 근거 블록 링크.
+    FR-QS-02 빈칸에서 질문을 만든다: 날씨, 시간, 한 번만 나온 소품, 원하는 것,
+             관계, 두 인물 사이의 말투, 서로 부르지 않는 이름, 사라진 인물,
+             장면 사이의 시간.
+    FR-QS-03 답하기(사실로 저장) / 나중에 / 필요 없어요(다시 묻지 않음). 횟수는
+             질문이 쓸모 있었는지에 대한 작가의 피드백으로 남긴다.
+    FR-CF-01 노트에 정한 말투와 그 상대에게 실제로 쓴 말투 비교.
+    FR-CF-02 평소 말투에서 벗어난 문장(FR-AI-01). 상대별 분포, 근거가 적으면
+             인물 전체 분포로 물러선다.
+    FR-CF-03 같은 항목에 다른 시각이 나옴.
+    FR-CF-04 날이 바뀌는 말 없이 장면 시간이 거꾸로 감.
+    FR-CF-05 표시만 한다. 작가가 "의도한 변화"로 표시할 수 있다.
+
 --------------------------------------------------------------------------------
 5. 데이터 모델
 --------------------------------------------------------------------------------
@@ -1036,6 +1118,17 @@ PART B. 한국어 명세
       nameWidth    : number (em)
       spotlight    : Character.id | null      (세션 한정)
       roleChar     : Character.id | null      (세션 한정)
+
+    Note (설정 카드, MVP2) — Script.notes
+      id, kind     : "char" | "place" | "prop" | "scene" | "other"
+      title        : string             제목
+      aliases      : string[]           다른 이름
+      facts        : {key, value, from: "writer"|"answer"}[]
+      memo         : string
+      charId?      : Character.id       인물 카드일 때
+      sceneId?     : Block.id           장면 카드일 때(장 블록)
+    Script.qa      : {dismissed, later, asked, answered}   질문 피드백
+    Script.okConflicts : string[]       "의도한 변화"로 표시한 충돌
 
 5.2 불변 조건
     I1. 모든 Block.charId는 null이거나 존재하는 Character.id를 가리킨다.
@@ -1426,6 +1519,9 @@ PART B. 한국어 명세
              도구(배역 대사를 가리는 암기 모드).
     4단계: 선택형 AI 보조(말투 일관성, 대본 리딩 음성, 가져오기 보완),
              선택형 클라우드 동기화.
+    [2026-12-14 기말 일정에 맞춰 조정] MVP2: 설정 노트·질문 카드·충돌 점검
+             (4.12)을 규칙 기반으로 2·3단계보다 먼저 만든다. 질문 생성의 LLM
+             버전(설정 노트 검색 RAG)은 그다음.
 
 11.5 지원과 유지보수
     - 앱 안의 단축키 카드와 첫 실행 시 예시 대본.
