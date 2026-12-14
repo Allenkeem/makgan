@@ -9,13 +9,17 @@
     "test": "node node_modules/vitest/vitest.mjs run",
     "test:watch": "node node_modules/vitest/vitest.mjs",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
-    "check:browser": "node scripts/browser-check.mjs"
+    "check:browser": "node scripts/browser-check.mjs",
+    "eval:sample": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts sample",
+    "eval:score": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts score",
+    "eval:report": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts report"
   },
   "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.11",
     "jsdom": "^29.1.1",
     "playwright-core": "^1.65.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

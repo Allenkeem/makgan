@@ -33,6 +33,9 @@
   - `src/__fixtures__/` — 가져오기 회귀 자료(콜론·탭·이름 줄·공백 형식, EUC-KR, .docx).
 - `index.html` — Vite 진입점(프로토타입 마크업과 같음). `src/styles.css` — 프로토타입 CSS(아래 레이아웃 수정 1건).
 - `scripts/browser-check.mjs` — 설치된 Chrome/Edge로 실제 브라우저 확인 + `figures/` 캡처.
+- `eval/` — 말투 점검 평가. `extract_pdf_play.py`(PDF 희곡 → 대사 JSON), `voice-eval.ts`(표본·채점·전체 결과),
+  `label.html`(판정을 숨긴 채 사람이 정답 다는 페이지). **`eval/private/`는 git 제외**: 『갈매기』 번역문
+  (서기수 공연용 번역본, 번역자 저작물)과 정답 파일. 저장소에는 집계 결과 `eval/results-*.md`만 올린다.
 - `demo/voice-demo.txt` — 말투 점검 데모 대본(가져오기로 불러옴). 역무원의 실수 한 줄 + 2장에서 반말로 바뀐 두 사람.
 - `docs/progress.md` — 날짜별 진행 기록. 작업을 마칠 때마다 한 항목 추가.
 - `figures/` — 스크린샷·비교 이미지.
@@ -41,6 +44,7 @@
 - `npm run dev` — 개발 서버, `npm run build` — 타입 검사 + `dist/` 빌드
 - `npm test` — 단위·차등·화면 스모크 테스트, `npm run typecheck`
 - `npm run build && npm run check:browser` — 실제 Chrome으로 확인하고 `figures/` 캡처 갱신
+- `npm run eval:sample` / `eval:score` / `eval:report` — 말투 판정 평가(표본 뽑기 / 채점 → `eval/results-chayka.md` / 대본 전체 결과)
 
 ## MVP에 이미 구현된 것 (proposal.txt의 [MVP] 항목)
 - 블록 유형: 막 / 장 / 지문 / 대사. 대사는 인물 칸 + 대사 칸 2열 격자.
