@@ -89,6 +89,12 @@ describe('설정 노트', () => {
     expect(c[0]).toMatchObject({ kind: 'place', aliases: ['승강장'], count: 4 }) // 1장 제목·지문, 3장 제목·지문;
   });
 
+  it('후보: "하나씩"(차례로)은 개수가 아니라서 "형광등이"를 잡지 않는다', () => {
+    const c = candidatesOf(sample(counterIds())).map((x) => x.title);
+    expect(c).toContain('형광등');
+    expect(c).not.toContain('형광등이');
+  });
+
   it('자동 연결: 카드 이름이 나오는 블록을 장면별로. 인물은 자기 대사를 빼고', () => {
     const s = demo();
     const card = addNote(s, 'place', '지하철 종착역 승강장', ['승강장']);

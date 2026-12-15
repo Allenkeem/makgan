@@ -218,7 +218,8 @@ export function candidatesOf(s: Script): Candidate[] {
       }
     } else if (b.type === 'dir') {
       for (const m of b.text.matchAll(/([가-힣]{2,})(?:을|를)(?=[\s.,!?…]|$)/g)) if (!m[1].endsWith('질')) add('prop', m[1], [], b);
-      for (const m of b.text.matchAll(/([가-힣]{2,})\s+(?:하나|둘|셋|(?:한|두|세|네|몇)\s*(?:개|대|장|병|잔|그루|송이))/g))
+      // 개수 표현("벤치 하나", "의자 두 개"). "하나씩"(차례로)은 개수가 아니고, 그 앞 낱말엔 조사가 붙어 있다("형광등이 하나씩")
+      for (const m of b.text.matchAll(/([가-힣]{2,})\s+(?:하나|둘|셋|(?:한|두|세|네|몇)\s*(?:개|대|장|병|잔|그루|송이))(?!씩)/g))
         add('prop', m[1], [], b);
     }
   }
