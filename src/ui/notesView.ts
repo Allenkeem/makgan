@@ -108,7 +108,10 @@ export function createNotesView(ctx: NotesContext) {
     const nodes = g.nodes
       .map((n) => {
         const attrs = `class="gn k-${n.kind}" data-n="${esc(n.id)}"${n.goTo ? ` data-go="${esc(n.goTo)}"` : ''} data-show="${esc(n.cardId || '')}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(KIND_LABEL[n.kind] + ' ' + n.label)}"`;
-        if (n.kind === 'scene') return `<g ${attrs}><rect x="-22" y="-12" width="44" height="24" rx="4"/><text dy="4.5" text-anchor="middle">${esc(n.label)}</text></g>`;
+        if (n.kind === 'scene') {
+          const w = Math.max(44, 14 + [...n.label].length * 11);
+          return `<g ${attrs}><rect x="${-w / 2}" y="-12" width="${w}" height="24" rx="4"/><text dy="4.5" text-anchor="middle">${esc(n.label)}</text></g>`;
+        }
         const r = Math.min(16, 5 + Math.sqrt(n.degree) * 1.6);
         return `<g ${attrs}><circle r="${r.toFixed(1)}"${n.color ? ` style="--c:${n.color}"` : ''}/><text dy="${(n.kind === 'char' ? -r - 6 : r + 14).toFixed(1)}" text-anchor="middle">${esc(n.label)}</text></g>`;
       })

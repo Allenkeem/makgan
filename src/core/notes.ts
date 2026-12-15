@@ -12,7 +12,7 @@ export interface Scene {
   id: string;
   /** 장 제목(없으면 막 제목) */
   title: string;
-  /** "1장" 같은 짧은 이름 */
+  /** "1장" 같은 짧은 이름(막이 둘 이상이면 "1막 1장") */
   short: string;
   /** 인물별 보기 머리글과 같은 "막 · 장" */
   head: string;
@@ -54,6 +54,9 @@ export function scenesOf(s: Script): Scene[] {
     }
   });
   close(s.blocks.length);
+  // 막이 둘 이상이면 "1장"만으로는 어느 막인지 모른다 → "1막 1장" (지도·질문·근거·카드가 모두 이 이름을 쓴다)
+  if (new Set(out.map((x) => x.act).filter(Boolean)).size > 1)
+    for (const x of out) if (x.act && !x.short.includes('막')) x.short = `${shortOf(x.act)} ${x.short}`;
   return out;
 }
 

@@ -133,6 +133,15 @@ await check('책 보기: 표제지 → 오른쪽 키로 넘기기(애니메이�
   await page.screenshot({ path: resolve(figures, 'book-view.png') });
 });
 
+await check('연결 지도(예시 대본 2막): 장면 이름에 막이 붙고 막 사이가 벌어짐 + 캡처', async () => {
+  await page.click('[data-view="notes"]');
+  const labels = await page.locator('#notesv .gn.k-scene text').allTextContents();
+  assert(JSON.stringify(labels) === JSON.stringify(['1막 1장', '1막 2장', '2막 1장', '2막 2장']), JSON.stringify(labels));
+  await page.locator('#notesv .gmap').scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, -140));
+  await page.screenshot({ path: resolve(figures, 'notes-graph-acts.png') });
+});
+
 await check('인물별 보기 캡처', async () => {
   await page.click('[data-view="role"]');
   await page.waitForSelector('#rolev .rsheet');

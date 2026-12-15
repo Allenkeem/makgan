@@ -50,8 +50,12 @@ export function buildGraph(s: Script, width = 760, height = 340): Graph {
   const mid = height / 2;
   const pad = 60;
 
+  // 막이 바뀌는 곳에는 장면 간격 하나를 더 둔다
+  const slot: number[] = [];
+  scenes.forEach((sc, i) => slot.push(i === 0 ? 0 : slot[i - 1] + (sc.act !== scenes[i - 1].act ? 1.8 : 1)));
+  const span = slot.at(-1) || 1;
   scenes.forEach((sc, i) => {
-    const x = scenes.length === 1 ? width / 2 : pad + (i * (width - 2 * pad)) / (scenes.length - 1);
+    const x = scenes.length === 1 ? width / 2 : pad + (slot[i] * (width - 2 * pad)) / span;
     nodes.push({ id: 'scene:' + sc.id, kind: 'scene', label: sc.short, goTo: sc.id === 'start' ? undefined : sc.id, cardId: 'scene:' + sc.id, degree: 0, x, y: mid, fixed: true });
   });
   for (const c of s.chars) {
@@ -139,7 +143,8 @@ export function layout(nodes: GNode[], edges: GEdge[], width: number, height: nu
           dy = r() - 0.5;
           d2 = 1;
         }
-        const f = 2600 / d2;
+        // 같은 띠(인물끼리, 카드끼리)는 더 세게 밀어 이름표가 겹치지 않게
+        const f = (b.fixed ? 2600 : a.kind === b.kind || (a.kind !== 'char' && b.kind !== 'char') ? 9000 : 3000) / d2;
         const d = Math.sqrt(d2);
         fx.set(a.id, fx.get(a.id)! + (dx / d) * f);
         fy.set(a.id, fy.get(a.id)! + (dy / d) * f);
@@ -165,7 +170,7 @@ export function layout(nodes: GNode[], edges: GEdge[], width: number, height: nu
     }
     for (const n of free) {
       // 띠로 끌기: 인물은 척추 위, 카드는 척추 아래
-      fy.set(n.id, fy.get(n.id)! + (band(n) - n.y) * 0.05);
+      fy.set(n.id, fy.get(n.id)! + (band(n) - n.y) * 0.1);
       const step = 8 * cool + 0.5;
       const vx = fx.get(n.id)!;
       const vy = fy.get(n.id)!;
