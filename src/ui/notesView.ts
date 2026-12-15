@@ -229,7 +229,7 @@ export function createNotesView(ctx: NotesContext) {
   function showCard(id: string) {
     const el = ctx.root.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`);
     if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.scrollIntoView({ block: 'center', behavior: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     el.classList.remove('flash');
     void el.offsetWidth;
     el.classList.add('flash');

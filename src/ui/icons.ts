@@ -11,3 +11,9 @@ export const icoSpot = svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M
 export const icoClose = svg('<path d="M6 6l12 12M18 6L6 18"/>');
 /** 추가 */
 export const icoPlus = svg('<path d="M12 5v14M5 12h14"/>');
+/** 이전 쪽 */
+export const icoPrev = svg('<path d="M15 5l-7 7 7 7"/>');
+/** 다음 쪽 */
+export const icoNext = svg('<path d="M9 5l7 7-7 7"/>');
+/** 인쇄 */
+export const icoPrint = svg('<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>');

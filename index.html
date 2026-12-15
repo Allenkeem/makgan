@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>막간</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- 화면 조작부: Pretendard(필요한 글자만 내려받는 dynamic subset). 오프라인이면 시스템 고딕으로 대체 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body>
 <header>
@@ -23,7 +25,7 @@
    <button class="hbtn" data-add="dir">+ 지문</button>
    <button class="hbtn pri" data-add="line">+ 대사</button>
    <button class="hbtn" id="bUndo">되돌리기</button>
-   <div class="seg" role="group" aria-label="보기 방식"><button data-view="edit" aria-pressed="true">워드 보기</button><button data-view="gw" aria-pressed="false">원고지 보기</button><button data-view="role" aria-pressed="false">인물별 보기</button><button data-view="notes" aria-pressed="false">설정 노트</button></div>
+   <div class="seg" role="group" aria-label="보기 방식"><button data-view="edit" aria-pressed="true">워드 보기</button><button data-view="book" aria-pressed="false">책 보기</button><button data-view="role" aria-pressed="false">인물별 보기</button><button data-view="notes" aria-pressed="false">설정 노트</button></div>
    <label>인물 칸 너비 <input type="range" id="nw" min="3.5" max="9" step="0.5" value="5.5"></label>
   </div>
   <div class="sheet">
@@ -31,7 +33,7 @@
    <p class="sub" id="sub"></p>
    <div id="page"></div>
   </div>
-  <div id="gwv"></div>
+  <div id="bookv"></div>
   <div id="rolev"></div>
   <div id="notesv"></div>
  </div>

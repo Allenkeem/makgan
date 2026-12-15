@@ -38,7 +38,9 @@
   - `src/__tests__/` — Vitest. `equivalence.test.ts`는 `prototype/index.html`의 원본 함수를 잘라 실행해
     TS 이식본과 결과를 비교한다(회귀 자료 + 시드 고정 무작위 입력). 프로토타입을 고치면 이 테스트가 깨진다.
   - `src/__fixtures__/` — 가져오기 회귀 자료(콜론·탭·이름 줄·공백 형식, EUC-KR, .docx).
-- `index.html` — Vite 진입점(프로토타입 마크업과 같음). `src/styles.css` — 프로토타입 CSS(아래 레이아웃 수정 1건).
+- `index.html` — Vite 진입점. `src/styles.css` — 프로토타입 CSS 기반. 글꼴: 대본·책 보기·제목 = Noto Serif KR(명조),
+  조작부 = Pretendard(CDN dynamic subset, 2026-12-15). `src/ui/bookView.ts` — 책 보기(쪽 나누기는 실제 렌더 높이로 측정).
+  주의: body에 보기 이름 클래스(`book`, `notes`, `role`)가 붙으므로 같은 이름의 CSS 클래스를 쓰지 말 것.
 - `scripts/browser-check.mjs` — 설치된 Chrome/Edge로 실제 브라우저 확인 + `figures/` 캡처.
 - `eval/` — 말투 점검 평가. `extract_pdf_play.py`(PDF 희곡 → 대사 JSON), `voice-eval.ts`(표본·채점·전체 결과),
   `label.html`(판정을 숨긴 채 사람이 정답 다는 페이지). **`eval/private/`는 git 제외**: 『갈매기』 번역문
@@ -60,7 +62,8 @@
 - 블록 조작: Enter 분할, Shift+Enter 줄바꿈, Tab 대사↔지문, Alt+↑/↓ 이동, 맨 앞 Backspace 병합, 되돌리기 100단계.
 - 인물 관리: ID 참조(이름 바꾸면 전체 반영), 대사 있는 인물 삭제 금지, 중복 이름 거부, 강조 보기.
 - 분량: 글자 수, 200자 원고지 매수(실제 배치 기준), 예상 공연 시간, 단막/중막/장막 배지, 기준값 편집.
-- 보기 3종: 워드 보기(편집), 원고지 보기(20×10, 읽기 전용), 인물별 보기(큐 대사, 배역 대본 복사).
+- 보기 4종: 워드 보기(편집), 책 보기(2026-12-15 원고지 보기 대체: 신국판 펼친 두 쪽, 넘기기, 인쇄·PDF), 인물별 보기(큐 대사,
+  배역 대본 복사), 설정 노트. 원고지 매수 계산(6.6, `gwLines`)과 그 차등 테스트는 그대로 — 분량 패널의 "원고지 N매".
 - 가져오기: 붙여넣기 / .txt / .docx(mammoth.js), UTF-8→EUC-KR 폴백, 인물 후보 빈도 분석 + 확인 단계.
 - 내보내기: 탭 구분 텍스트.
 - 저장: localStorage 키 `heegok-mvp-v1` (제안서 9.1이 이 키를 언급하므로 바꾸면 제안서도 고칠 것).

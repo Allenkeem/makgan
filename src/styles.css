@@ -1,7 +1,8 @@
-/* VOICE: 조용하고 정확한 작업 도구. 원고에만 집중하게.
+/* 글꼴: 대본 본문·제목·책 보기 = Noto Serif KR(명조), 화면 조작부 = Pretendard (2026-12-15).
+   VOICE: 조용하고 정확한 작업 도구. 원고에만 집중하게.
    IDEA: 어두운 무대 위에 놓인 한 장의 희곡 원고. 인물 칸과 대사 칸이 처음부터 나뉜 종이.
    PICTURE: 가운데 원고 자체. 대사 블록이 2열 격자로 쌓이고, 인물마다 고유 색 점.
-   COLOUR and TYPE: 무대 검정 + 종이 흰색 + 막(커튼) 크림슨 하나. 본문 Noto Serif KR, UI IBM Plex Sans KR.
+   COLOUR and TYPE: 무대 검정 + 종이 흰색 + 막(커튼) 크림슨 하나. 본문·책 보기 Noto Serif KR, UI Pretendard(2026-12-15 교체).
    LAYOUT: 왼쪽 패널(인물·구조·분량), 오른쪽 원고. 좁은 화면에서는 원고 먼저, 패널은 아래. */
 :root{color-scheme:light dark;
  --stage:light-dark(#241f28,#110f13);--panel:light-dark(#2f2934,#1b181e);--pline:light-dark(#433b49,#2c2731);
@@ -11,12 +12,12 @@
  --acc:#d21f3c;--namew:5.5em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--stage);color:var(--ptext);font:15px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--stage);color:var(--ptext);font:15px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,16px)}
-header h1{margin:0;font:600 18px/1.2 "IBM Plex Sans KR",sans-serif}
+header h1{margin:0;font:600 18px/1.2 "Pretendard Variable",Pretendard,sans-serif}
 header h1 small{font-weight:400;color:var(--pmute);margin-left:6px;font-size:13px}
 #status{color:var(--pmute);font-size:13px;margin-left:auto}
 .hbtn{background:transparent;border:1px solid var(--pline);border-radius:8px;padding:8px 12px;min-height:40px}
@@ -31,7 +32,7 @@ aside{display:grid;gap:14px;position:sticky;top:12px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chr input{background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 6px;font-size:15px}
 .chr input:hover,.chr input:focus{border-color:var(--pline);outline:none}
-kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px solid var(--pline);border-radius:5px;padding:3px 5px;white-space:nowrap}
+kbd{font:12px/1 "Pretendard Variable",Pretendard,sans-serif;color:var(--pmute);border:1px solid var(--pline);border-radius:5px;padding:3px 5px;white-space:nowrap}
 .ib{background:transparent;border:0;border-radius:6px;width:32px;height:32px;color:var(--pmute);display:grid;place-items:center}
 .ib:hover{background:var(--pline);color:var(--ptext)}
 .ib[aria-pressed=true]{color:#fff;background:var(--acc)}
@@ -54,7 +55,7 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 .sheet{background:var(--paper);color:var(--ink);border-radius:4px;max-width:860px;padding:52px 64px 80px;box-shadow:0 30px 60px -30px #000c;font-family:"Noto Serif KR",serif;font-size:16.5px}
 #title{display:block;width:100%;border:0;background:transparent;text-align:center;font:700 30px/1.2 "Noto Serif KR",serif;margin:0 0 6px;color:var(--ink)}
 #title:focus{outline:none}
-.sub{text-align:center;color:var(--mute);font:13px "IBM Plex Sans KR",sans-serif;margin:0 0 34px}
+.sub{text-align:center;color:var(--mute);font:13px "Pretendard Variable",Pretendard,sans-serif;margin:0 0 34px}
 .blk{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 16px;padding:2px 8px;margin:0 -8px;border-radius:6px;align-items:start}
 .blk.cur{background:var(--curbg)}
 .blk textarea{display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;padding:3px 0;line-height:1.75;font:inherit;color:inherit}
@@ -64,7 +65,7 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 .who::before{content:"";position:absolute;left:4px;top:.78em;width:7px;height:7px;border-radius:50%;background:var(--c)}
 .who:hover{background:var(--line)}
 .who.none{color:var(--mute);font-weight:400}
-.lab{font:13px/2.25 "IBM Plex Sans KR",sans-serif;color:var(--mute);padding-left:12px;opacity:0}
+.lab{font:13px/2.25 "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);padding-left:12px;opacity:0}
 .blk.cur .lab{opacity:1}
 .blk.dir textarea{color:var(--mute);font-style:italic}
 .blk.act,.blk.scene{grid-template-columns:minmax(0,1fr)}
@@ -74,7 +75,7 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 .blk.scene textarea{font-weight:600;font-size:17px;border-bottom:1px solid var(--line)}
 .spotting .blk.line:not(.on) textarea,.spotting .blk.line:not(.on) .who,.spotting .blk.dir textarea{opacity:.32}
 .blk.line.on{background:var(--spot)}
-.empty{text-align:center;color:var(--mute);font-family:"IBM Plex Sans KR",sans-serif;padding:40px 0}
+.empty{text-align:center;color:var(--mute);font-family:"Pretendard Variable",Pretendard,sans-serif;padding:40px 0}
 .note{color:var(--pmute);font-size:12.5px;margin:10px 0 0}
 #pick{position:fixed;z-index:30;background:var(--panel);color:var(--ptext);border:1px solid var(--pline);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 18px 40px -12px #000a;display:none}
 #pick button{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-radius:6px;padding:8px;text-align:left}
@@ -85,7 +86,7 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 #modal .box{background:var(--panel);border-radius:14px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto}
 #modal h3{margin:0 0 8px;font-size:17px}
 #modal p{margin:0 0 10px;color:var(--pmute);font-size:14px}
-#modal textarea{width:100%;height:300px;background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:10px;font:14px/1.6 "IBM Plex Sans KR",monospace;tab-size:8;resize:vertical}
+#modal textarea{width:100%;height:300px;background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:10px;font:14px/1.6 "Pretendard Variable",Pretendard,monospace;tab-size:8;resize:vertical}
 #modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--pline);border-radius:8px;overflow:hidden}
 .seg button{background:transparent;border:0;padding:6px 12px;min-height:38px;font-size:14px}
@@ -98,25 +99,16 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 details.cfg summary{cursor:pointer;color:var(--pmute);font-size:13px;margin-top:12px}
 .cfg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-top:8px}
 .cfg input{width:84px;background:var(--stage);border:1px solid var(--pline);border-radius:6px;padding:6px;font-size:16px;text-align:right}
-#gwv{display:none;gap:24px;justify-items:start}
-body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
-.gws{--g:light-dark(#d97b72,#8c4a45);background:var(--paper);color:var(--ink);width:min(700px,100%);padding:clamp(12px,3vw,28px);border-radius:4px;box-shadow:0 30px 60px -30px #000c;container-type:inline-size}
-.gh{display:flex;justify-content:space-between;gap:8px;font:12px "IBM Plex Sans KR",sans-serif;color:var(--mute);margin-bottom:8px}
-.gf{border:2px solid var(--g);padding:1.2cqw 0}
-.gr{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));border-block:1px solid var(--g);margin-bottom:1.4cqw}
-.gr:last-child{margin-bottom:0}
-.gc{aspect-ratio:1;border-left:1px solid var(--g);display:grid;place-items:center;font:400 3.3cqw/1 "Noto Serif KR",serif;letter-spacing:-.1em;overflow:hidden}
-.gc:first-child{border-left:0}
 .gnote{color:var(--pmute);font-size:13px;margin:0}
 #rolev{display:none}body.role #rolev{display:block}body.role .sheet,body.role [data-add]{display:none}
 .rsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:36px 56px 56px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font-family:"Noto Serif KR",serif;font-size:16.5px}
-.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-family:"IBM Plex Sans KR",sans-serif}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-family:"Pretendard Variable",Pretendard,sans-serif}
 .rchips button{border:1px solid var(--pline);background:transparent;border-radius:999px;padding:7px 12px;display:flex;gap:6px;align-items:center;min-height:38px;font-size:14px}
 .rsheet .rchips button{border-color:var(--line);color:var(--ink)}
 .rchips button[aria-pressed=true]{background:var(--ptext);color:var(--stage);border-color:var(--ptext)}
 .rsheet .rchips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .rchips button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.rsheet .rchips button[aria-pressed=false]{opacity:1;text-decoration:none}
-.rmeta{font:14px/1.5 "IBM Plex Sans KR",sans-serif;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.rmeta{font:14px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .rmeta b{color:var(--ink);font-weight:600}.rmeta label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .rmeta input{width:18px;height:18px;accent-color:var(--acc)}
 .rmeta .hbtn{border-color:var(--line);margin-left:auto}
@@ -125,7 +117,7 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 .rl:hover{background:var(--curbg)}
 .rr{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 16px;line-height:1.75}
 .rr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr span{white-space:pre-wrap}
-.rr.cue{color:var(--mute);font-size:.9em}.rr.dirr span{font-style:italic;color:var(--mute)}.rr.dirr b{font-weight:400;color:var(--mute);font:13px/2.2 "IBM Plex Sans KR",sans-serif}
+.rr.cue{color:var(--mute);font-size:.9em}.rr.dirr span{font-style:italic;color:var(--mute)}.rr.dirr b{font-weight:400;color:var(--mute);font:13px/2.2 "Pretendard Variable",Pretendard,sans-serif}
 .prev{background:var(--stage);border:1px solid var(--pline);border-radius:8px;padding:10px 12px;margin-top:8px;max-height:260px;overflow:auto;font-size:14px;--namew:4.5em}
 .prev .rr.dirr span,.prev .rr.dirr b{color:var(--pmute)}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;order:2;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
@@ -133,14 +125,14 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 @media(prefers-reduced-motion:no-preference){.blk{transition:background .15s}}
 /* 말투 점검 (FR-AI-01 v1) */
 .aitag{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7}
-.vprof{font:13px/1.9 "IBM Plex Sans KR",sans-serif;color:var(--mute);margin:12px 0 4px;padding:10px 12px;border-radius:8px;background:var(--curbg)}
+.vprof{font:13px/1.9 "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);margin:12px 0 4px;padding:10px 12px;border-radius:8px;background:var(--curbg)}
 .vprof b{color:var(--ink);font-weight:600;margin-right:6px}
 .vprof .gnote{margin:4px 0 0;font-size:12px}
 .vbar{display:inline-block;width:42px;height:7px;border-radius:4px;background:var(--line);margin:0 5px 1px 0;vertical-align:middle;overflow:hidden}
 .vbar i{display:block;height:100%;background:var(--acc)}
-.vflag{display:block;margin:4px 0 2px calc(var(--namew) + 16px);font:12.5px/1.5 "IBM Plex Sans KR",sans-serif;color:var(--acc)}
+.vflag{display:block;margin:4px 0 2px calc(var(--namew) + 16px);font:12.5px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:var(--acc)}
 .rl.vhit{box-shadow:inset 3px 0 0 var(--acc)}
-.vdrift{font:12.5px "IBM Plex Sans KR",sans-serif;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.vdrift{font:12.5px "Pretendard Variable",Pretendard,sans-serif;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .vcount{font-size:11px;line-height:1;color:#fff;background:var(--acc);border-radius:999px;padding:3px 6px;margin-left:2px}
 
 /* 아이콘 (src/ui/icons.ts) */
@@ -148,7 +140,7 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 
 /* 설정 노트 보기 (FR-NT·FR-QS·FR-CF) — 연출 노트처럼: 상자 대신 선, 크림슨은 주 동작과 상태에만 */
 #notesv{display:none}body.notes #notesv{display:block}body.notes .sheet,body.notes [data-add]{display:none}
-.nsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:40px 56px 56px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font:15px/1.6 "IBM Plex Sans KR",sans-serif}
+.nsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:40px 56px 56px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font:15px/1.6 "Pretendard Variable",Pretendard,sans-serif}
 .nsec+.nsec{margin-top:44px}
 .nhead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.nhead h3{margin:0;font:700 21px/1.3 "Noto Serif KR",serif}
 .nsheet .gnote{color:var(--mute);font-size:13px;margin:4px 0;max-width:68ch}
@@ -159,14 +151,14 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 .qcard:last-child{border-bottom:1px solid var(--line)}
 .qtext{margin:0 0 6px;font:600 18px/1.55 "Noto Serif KR",serif;max-width:40em}
 .qev{margin:2px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:12.5px;color:var(--mute)}
-.nev{border:0;background:none;padding:0;color:var(--mute);font:12.5px "IBM Plex Sans KR",sans-serif;text-decoration:underline dotted;text-underline-offset:3px}
+.nev{border:0;background:none;padding:0;color:var(--mute);font:12.5px "Pretendard Variable",Pretendard,sans-serif;text-decoration:underline dotted;text-underline-offset:3px}
 .nev:hover{color:var(--ink);text-decoration-style:solid}
 .qinput{display:flex;gap:12px;align-items:end;max-width:40em}
 .qinput input{flex:1;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 0;background:transparent;font:16px/1.5 "Noto Serif KR",serif;color:var(--ink)}
 .qinput input:focus{outline:none;border-bottom:2px solid var(--acc);padding-bottom:5px}
 .qinput input::placeholder{color:var(--mute);opacity:.7}
 .qchoices{display:flex;gap:8px}
-.qbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;padding:6px 14px;min-height:36px;font:500 14px "IBM Plex Sans KR",sans-serif;white-space:nowrap}
+.qbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;padding:6px 14px;min-height:36px;font:500 14px "Pretendard Variable",Pretendard,sans-serif;white-space:nowrap}
 .qbtn:hover{background:var(--ink);color:var(--paper)}
 .qbtn.quiet{border-color:var(--line);color:var(--mute)}.qbtn.quiet:hover{background:var(--line);color:var(--ink)}
 .qact{display:flex;gap:4px;margin-top:10px}.qact button{background:transparent;border:0;color:var(--mute);font-size:13px;padding:4px 8px;margin-left:-8px;border-radius:6px}.qact button+button{margin-left:0}.qact button:hover{background:var(--line);color:var(--ink)}
@@ -206,7 +198,7 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 @media(max-width:600px){.nsheet{padding:24px 16px 36px}.cf{grid-template-columns:minmax(0,1fr)}.qinput{flex-wrap:wrap}}
 @media(prefers-reduced-motion:no-preference){.qbtn,.nev,.ncard{transition:background .15s,color .15s,border-color .15s}}
 /* 연결 지도 (FR-NT-04) */
-.gmap{display:block;width:100%;height:auto;margin:8px 0 4px;font-family:"IBM Plex Sans KR",sans-serif;overflow:visible}
+.gmap{display:block;width:100%;height:auto;margin:8px 0 4px;font-family:"Pretendard Variable",Pretendard,sans-serif;overflow:visible}
 .gband{font-size:11px;fill:var(--mute)}
 .gspine{stroke:var(--ink);stroke-width:1.5;opacity:.35}
 .ge{stroke:var(--mute);opacity:.35;stroke-linecap:round}
@@ -222,4 +214,56 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 @keyframes nflash{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 3px transparent}}
 @media(prefers-reduced-motion:no-preference){.ge,.gn{transition:opacity .15s}}
 @media(prefers-reduced-motion:reduce){.ncard.flash{animation:none;outline:2px solid var(--acc)}}
+/* 책 보기 (FR-VW-02) — 희곡집 신국판 비율의 펼친 두 쪽 */
+#bookv{display:none}body.book #bookv{display:block}body.book .sheet,body.book [data-add]{display:none}
+.bwrap{max-width:900px}
+.bbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px}
+.bbar .gnote b{color:var(--ptext);font-weight:600}
+.bbar .hbtn{display:inline-flex;align-items:center;gap:6px}
+.bstage{display:grid;grid-template-columns:44px auto 44px;align-items:center;justify-content:center;gap:10px}
+.bnav{width:44px;height:44px;border-radius:50%;border:1px solid var(--pline);background:transparent;color:var(--ptext);display:grid;place-items:center}
+.bnav:hover:not(:disabled){border-color:var(--pmute)}.bnav:disabled{opacity:.25;cursor:default}
+.bspread{position:relative;display:flex;perspective:2200px;box-shadow:0 30px 60px -30px #000c}
+.bpage{--pw:380px;--ph:562px;flex:none;width:var(--pw);height:var(--ph);background:var(--paper);color:var(--ink);padding:40px 38px 34px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;font:13.5px/1.8 "Noto Serif KR",serif;overflow:hidden;cursor:pointer;position:relative}
+.bspread .bpage.bleft,.bspread .bpage.bblank{border-right:1px solid var(--line);background:linear-gradient(to left,color-mix(in srgb,var(--ink) 7%,transparent),transparent 28px),var(--paper)}
+.bspread .bpage.bright{background:linear-gradient(to right,color-mix(in srgb,var(--ink) 7%,transparent),transparent 28px),var(--paper)}
+.bblank{background:color-mix(in srgb,var(--paper) 92%,var(--ink))}
+.bhead{font:11px/1 "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:11px}
+.bright .bhead{text-align:right}
+.bfoot{font:11px/1 "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);text-align:center}
+.bbody{overflow:hidden;min-height:0}
+.bbody>*{margin:0}
+.bact{font:700 19px/1.4 "Noto Serif KR",serif;text-align:center;margin:28% 0 22px!important}
+.bscene{font:700 14px/1.6 "Noto Serif KR",serif;margin:14px 0 8px!important;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.bbody>.bscene:first-child{margin-top:0!important}
+.bdir{color:var(--mute);font-style:italic;padding-left:calc(4.6em + 12px);margin:4px 0!important}
+.bline{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 12px;margin:2px 0!important}
+.bline b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbody [data-go]:hover{background:var(--curbg);border-radius:3px}
+.btitle .bbody{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.btitle h2{font:700 30px/1.3 "Noto Serif KR",serif;margin:0 0 42px}
+.bcastlabel{font:600 12px "Pretendard Variable",Pretendard,sans-serif;color:var(--mute);margin:0 0 10px!important}
+.bcast{list-style:none;padding:0;margin:0;font-size:14px;line-height:2}
+.bpos{text-align:center;color:var(--pmute);font-size:13px;margin:14px 0 2px}
+.bhint{text-align:center;color:var(--pmute)!important;margin:0}
+.bmeasure{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none}
+/* 넘어가는 종이 */
+.bleaf{position:absolute;top:0;width:380px;height:100%;transform-style:preserve-3d;pointer-events:none;z-index:2}
+.bleaf.to-left{left:50%;transform-origin:left center}
+.bleaf.to-right{left:0;transform-origin:right center}
+.bface{position:absolute;inset:0;backface-visibility:hidden}
+.bface .bpage{box-shadow:0 0 24px -6px #0006}
+.bface.back{transform:rotateY(180deg)}
+.bprintall{display:none}
+@media(max-width:900px){.bstage{grid-template-columns:36px auto 36px;gap:6px}.bnav{width:36px;height:36px}.bpage{--pw:min(380px,calc(100vw - 120px));--ph:calc(var(--pw) * 1.48)}}
+/* 인쇄: 한 장에 한 쪽(신국판). 화면에서 잰 쪽 나누기를 그대로 쓰도록 쪽을 확대만 한다 */
+@media print{
+  @page{size:152mm 225mm;margin:0}
+  body{background:#fff!important}
+  body.book header,body.book aside,body.book .tools,body.book .bwrap,body.book #pick,body.book #modal{display:none!important}
+  body.book main{display:block;padding:0}
+  body.book .bprintall{display:block}
+  .bprintall .bpage{zoom:1.511;box-shadow:none;break-after:page;cursor:default;color:#000;background:#fff}
+  .bprintall .bblank{display:none}
+}
 

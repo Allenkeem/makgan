@@ -79,10 +79,14 @@ describe('화면', () => {
   });
 
   it('보기 3종', () => {
-    $('[data-view="gw"]').click();
-    expect(document.body.classList.contains('gw')).toBe(true);
-    expect($$('#gwv .gws')).toHaveLength(4);
-    expect($$('#gwv .gws')[0].querySelectorAll('.gc')).toHaveLength(200);
+    $('[data-view="book"]').click();
+    expect(document.body.classList.contains('book')).toBe(true);
+    expect($('#bookv .bspread .btitle h2').textContent).toBe('막차'); // 1쪽 = 표제지
+    expect($$('#bookv .bspread .btitle .bcast li').map((li) => li.textContent)).toEqual(['수진', '경호', '역무원']);
+    expect($('#bookv .bpos').textContent).toMatch(/^1쪽 \/ \d+쪽$/);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect($('#bookv .bpos').textContent).toMatch(/^2/); // jsdom은 높이를 재지 못해 본문이 한 쪽에 들어간다
+    expect($('#bookv .bspread .bline b').textContent).toBe('수진');
 
     $('[data-view="role"]').click();
     expect($$('#rolev .rchips button').map((b) => b.textContent)).toEqual(['수진', '경호', '역무원']);

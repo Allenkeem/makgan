@@ -5,7 +5,6 @@
 import { addCharacter, cfgOf, charById, emptyScript, indexOfBlock, uid, type BlockType, type Script } from '../core/model';
 import { sample } from '../core/sample';
 import { History } from '../core/history';
-import { gwLines, paginate } from '../core/manuscript';
 import { charStats, classify, metrics } from '../core/metrics';
 import { detectColon } from '../core/colon';
 import {
@@ -18,9 +17,10 @@ import { getPref, loadScript, saveScript, setPref } from '../core/storage';
 import { LEVELS, LEVEL_LABEL, analyzeVoice, type VoiceReport } from '../core/voice';
 import { extractDocxText } from './docx';
 import { createNotesView } from './notesView';
+import { createBookView } from './bookView';
 import { icoClose, icoSpot } from './icons';
 
-type View = 'edit' | 'gw' | 'role' | 'notes';
+type View = 'edit' | 'book' | 'role' | 'notes';
 
 const esc = (s: unknown) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -163,7 +163,7 @@ export function startApp(): void {
   function renderAll(fid?: string | null, caret?: number) {
     renderPage(fid, caret);
     renderSide();
-    if (view === 'gw') renderGW();
+    if (view === 'book') bookView.render();
     if (view === 'role') renderRole();
     if (view === 'notes') notesView.render();
   }
@@ -284,26 +284,19 @@ export function startApp(): void {
     renderRole();
   });
 
-  /* ── 원고지 보기 (FR-VW-02) ── */
-  function renderGW() {
-    const P = paginate(gwLines(S));
-    $('#gwv').innerHTML =
-      P.map(
-        (r, i) =>
-          `<div class="gws"><div class="gh"><span>${esc(S.title || '제목 없음')}</span><span>${i + 1} / ${P.length}</span></div><div class="gf">${r.map((row) => `<div class="gr">${row.map((c) => `<span class="gc">${esc(c)}</span>`).join('')}</div>`).join('')}</div></div>`,
-      ).join('') + '<p class="gnote">원고지 보기는 읽기 전용이에요. 고치려면 워드 보기로 돌아가세요.</p>';
-  }
+  /* ── 책 보기 (FR-VW-02, 원고지 보기를 대체) ── */
+  const bookView = createBookView({ root: $('#bookv'), script: () => S, goTo: goToBlock, isActive: () => view === 'book' });
 
   /* ── 보기 전환 (6.8, FR-VW-04) ── */
   function setView(v: View) {
     view = v;
-    document.body.classList.toggle('gw', v === 'gw');
+    document.body.classList.toggle('book', v === 'book');
     document.body.classList.toggle('role', v === 'role');
     document.body.classList.toggle('notes', v === 'notes');
     if (v === 'role') renderRole();
     if (v === 'notes') notesView.render();
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-    if (v === 'gw') renderGW();
+    if (v === 'book') bookView.render();
     else growAll();
     setPref(store, '-view', v);
   }
@@ -669,6 +662,7 @@ export function startApp(): void {
       S.chars = r.chars;
       S.blocks = r.blocks;
       resetNotes();
+      bookView.reset();
       spot = null;
       roleChar = null;
       closeModal();
@@ -727,7 +721,8 @@ export function startApp(): void {
   renderAll();
   stat('저장됨 · 이 브라우저');
   const v = getPref(store, '-view');
-  if (v === 'gw' || v === 'role' || v === 'notes') setView(v);
+  if (v === 'gw' || v === 'book') setView('book'); // 예전 '원고지 보기'를 기억하던 브라우저도 책 보기로
+  else if (v === 'role' || v === 'notes') setView(v);
   document.fonts?.ready.then(growAll);
   let rz: ReturnType<typeof setTimeout> | undefined;
   addEventListener('resize', () => {

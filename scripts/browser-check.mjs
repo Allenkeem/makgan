@@ -114,12 +114,23 @@ await check('저장 후 새로고침해도 유지 (localStorage)', async () => {
   await page.waitForSelector('#page .blk');
 });
 
-await check('원고지 보기 캡처 (4매)', async () => {
-  await page.click('[data-view="gw"]');
-  const n = await page.locator('#gwv .gws').count();
-  assert(n === 4, `${n}매`);
+await check('책 보기: 표제지 → 오른쪽 키로 넘기기(애니메이션) + 캡처', async () => {
+  await page.click('[data-view="book"]');
+  await page.waitForSelector('#bookv .btitle');
+  const label0 = await page.textContent('#bookv .bpos');
+  const total = Number(label0.split('/')[1].replace(/[^0-9]/g, ''));
+  assert(total >= 3, `전체 ${total}쪽`); // 「막차」: 표제지 + 본문 2쪽
   await page.evaluate(() => scrollTo(0, 0));
-  await page.screenshot({ path: resolve(figures, 'manuscript-view.png') });
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: resolve(figures, 'book-turning.png') }); // 넘어가는 중
+  await page.waitForTimeout(600);
+  const label1 = await page.textContent('#bookv .bpos');
+  assert(label1.startsWith('2–3쪽'), label1);
+  // 쪽이 넘치지 않는지: 모든 쪽 본문이 상자 안에 들어감
+  const over = await page.evaluate(() => [...document.querySelectorAll('.bprintall .bbody')].filter((b) => b.scrollHeight > b.clientHeight + 1).length);
+  assert(over === 0, `넘친 쪽 ${over}개`);
+  await page.screenshot({ path: resolve(figures, 'book-view.png') });
 });
 
 await check('인물별 보기 캡처', async () => {

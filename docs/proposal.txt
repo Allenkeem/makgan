@@ -248,7 +248,10 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
 
 4.7 Views
     FR-VW-01 [MVP] Word view: the editable block editor (default).
-    FR-VW-02 [MVP] Manuscript-paper view (원고지 보기): read-only rendering of
+    FR-VW-02 [MVP, replaced 2026-12-15 by the Book view: script paginated in the
+             shin-guk format as an open two-page spread with page turning and
+             print/PDF; the manuscript-sheet count (6.6) stays in the metrics panel]
+             (previous) Manuscript-paper view (원고지 보기): read-only rendering of
              the script onto 20 x 10 grid sheets with page numbers.
     FR-VW-03 [MVP] Per-character view (인물별 보기): see Section 4.8.
     FR-VW-04 [MVP] The last selected view is remembered per browser.
@@ -1005,7 +1008,12 @@ PART B. 한국어 명세
 
 4.7 보기
     FR-VW-01 [MVP] 워드 보기: 편집 가능한 블록 에디터(기본).
-    FR-VW-02 [MVP] 원고지 보기: 대본을 20칸 × 10줄 원고지에 배치해 쪽 번호와
+    FR-VW-02 [MVP, 2026-12-15 책 보기로 대체] 책 보기: 대본을 희곡집 판형(신국판)
+             쪽으로 나눠 펼친 두 쪽으로 보여 준다. 표제지(제목·등장인물), 막은 새
+             쪽에서 시작, 쪽 머리와 쪽 번호, ← → 넘기기(종이 넘김 애니메이션, 동작
+             줄이기 설정이면 바로), 인쇄·PDF 저장(한 장에 한 쪽). 원고지 매수 계산
+             (6.6)은 그대로 두고 분량 패널에 보인다.
+             (이전) 원고지 보기: 대본을 20칸 × 10줄 원고지에 배치해 쪽 번호와
              함께 보여주는 읽기 전용 화면.
     FR-VW-03 [MVP] 인물별 보기: 4.8 참고.
     FR-VW-04 [MVP] 마지막으로 고른 보기를 브라우저별로 기억한다.
