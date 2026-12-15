@@ -213,7 +213,10 @@ export function createNotesView(ctx: NotesContext) {
     const cand = t.closest<HTMLElement>('[data-cand]');
     if (cand) {
       const c = candidatesOf(s)[+cand.dataset.cand!];
-      if (c) change(() => addNote(s, c.kind, c.title, c.aliases));
+      if (!c) return;
+      let made = '';
+      change(() => (made = addNote(s, c.kind, c.title, c.aliases).id));
+      showCard(made); // 새 카드는 목록 아래 종류별 묶음에 들어가므로, 그곳으로 옮겨 보여 준다
       return;
     }
     const cardEl = t.closest<HTMLElement>('[data-card]');
@@ -263,7 +266,10 @@ export function createNotesView(ctx: NotesContext) {
     const data = new FormData(f);
     if (f.id === 'nadd') {
       const title = String(data.get('title') || '').trim();
-      if (title) change(() => addNote(s, String(data.get('kind')) as NoteKind, title));
+      if (!title) return;
+      let made = '';
+      change(() => (made = addNote(s, String(data.get('kind')) as NoteKind, title).id));
+      showCard(made);
       return;
     }
     if (f.classList.contains('qinput')) {
