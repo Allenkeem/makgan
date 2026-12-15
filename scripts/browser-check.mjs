@@ -56,22 +56,22 @@ await page.evaluate(() => document.fonts.ready);
 const blockCount = () => page.locator('#page .blk').count();
 const lastWho = () => page.locator('#page .blk.line .who').last().textContent();
 
-await check('예시 대본 「막차」가 열린다 (블록 21개)', async () => {
-  assert((await blockCount()) === 21, `블록 ${await blockCount()}개`);
+await check('예시 대본 「막차」가 열린다 (블록 127개)', async () => {
+  assert((await blockCount()) === 127, `블록 ${await blockCount()}개`);
 });
 
 await check('워드 보기 캡처', async () => {
   await page.screenshot({ path: resolve(figures, 'word-view.png'), fullPage: false });
 });
 
-await check('마지막 대사 끝에서 Enter → 새 대사, 화자 자동 제안(수진)', async () => {
+await check('마지막 지문 끝에서 Enter → 새 대사, 화자 자동 제안(교대 규칙: 역무원)', async () => {
   const ta = page.locator('#page .blk textarea').last();
   await ta.click();
   await page.keyboard.press('End');
   await page.keyboard.press('Control+End');
   await page.keyboard.press('Enter');
-  assert((await blockCount()) === 22, `블록 ${await blockCount()}개`);
-  assert((await lastWho()) === '수진', `화자 ${await lastWho()}`);
+  assert((await blockCount()) === 128, `블록 ${await blockCount()}개`);
+  assert((await lastWho()) === '역무원', `화자 ${await lastWho()}`);
 });
 
 // 실제 한글 IME의 키 이벤트 순서는 흉내 낼 수 없다. 조합 중 Enter로 블록이 생기지 않는지만 본다.
@@ -90,7 +90,7 @@ await check('"역장:" 입력 → 새 인물 등록·화자 지정', async () =>
   await page.keyboard.insertText('역장:');
   await page.waitForTimeout(50);
   assert((await lastWho()) === '역장', `화자 ${await lastWho()}`);
-  assert((await page.locator('#ccount').textContent()) === '4명', '인물 수');
+  assert((await page.locator('#ccount').textContent()) === '5명', '인물 수');
 });
 
 await check('Alt+1 → 첫 인물(수진)로 지정', async () => {
@@ -119,7 +119,7 @@ await check('책 보기: 표제지 → 오른쪽 키로 넘기기(애니메이�
   await page.waitForSelector('#bookv .btitle');
   const label0 = await page.textContent('#bookv .bpos');
   const total = Number(label0.split('/')[1].replace(/[^0-9]/g, ''));
-  assert(total >= 3, `전체 ${total}쪽`); // 「막차」: 표제지 + 본문 2쪽
+  assert(total >= 9 && total <= 14, `전체 ${total}쪽`); // 「막차」 2막 4장: 10쪽 안팎
   await page.evaluate(() => scrollTo(0, 0));
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(220);

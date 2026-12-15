@@ -59,13 +59,13 @@ describe('시간·날씨 표현', () => {
 describe('설정 노트', () => {
   it('장면 나누기: 장 제목 기준, 내용 없는 막 구간은 뺀다', () => {
     const sc = scenesOf(sample(counterIds()));
-    expect(sc.map((x) => [x.short, x.act])).toEqual([['1장', '1막'], ['2장', '1막']]);
+    expect(sc.map((x) => [x.short, x.act])).toEqual([['1장', '1막'], ['2장', '1막'], ['1장', '2막'], ['2장', '2막']]);
   });
 
   it('인물·장면은 가상 카드로 늘 있고, 사실을 적을 때 저장된다', () => {
     const s = sample(counterIds());
     const cards = allCards(s);
-    expect(cards.map((c) => c.kind)).toEqual(['char', 'char', 'char', 'scene', 'scene']);
+    expect(cards.map((c) => c.kind)).toEqual(['char', 'char', 'char', 'char', 'scene', 'scene', 'scene', 'scene']);
     expect(s.notes).toBeUndefined();
     setFact(s, cards[0], '원하는 것', '집에 가고 싶다');
     expect(s.notes).toHaveLength(1);
@@ -100,7 +100,7 @@ describe('설정 노트', () => {
 describe('질문 카드', () => {
   it('「막차」 예시: 장면 빈칸·인물·두 인물 사이 질문이 나온다', () => {
     const ids = ruleQuestions(sample(counterIds())).map((q) => q.id.split(':')[0]);
-    expect(new Set(ids)).toEqual(new Set(['weather', 'time', 'goal', 'exit', 'relation', 'names', 'speech']));
+    expect(new Set(ids)).toEqual(new Set(['weather', 'time', 'gap', 'goal', 'exit', 'relation', 'names', 'speech']));
   });
 
   it('지금 장면 먼저, 종류가 겹치지 않게 3개', () => {

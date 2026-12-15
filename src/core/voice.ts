@@ -33,10 +33,13 @@ export interface RawSentence {
   question: boolean;
 }
 
-/** 괄호 속 지시(웃음 등)를 지우고 . ? ! … 와 줄바꿈으로 문장을 나눈다. */
+/**
+ * 괄호 속 지시(웃음 등)와 큰따옴표 속 인용(극중극 대사·남의 말 옮기기)을 지우고
+ * . ? ! … 와 줄바꿈으로 문장을 나눈다. 인용은 말하는 사람 자신의 말투가 아니기 때문이다(2026-12-15).
+ */
 export function splitSentences(text: string): RawSentence[] {
   const out: RawSentence[] = [];
-  const clean = text.replace(/[(（][^)）]*[)）]/g, ' ');
+  const clean = text.replace(/[(（][^)）]*[)）]/g, ' ').replace(/["“][^"”]*["”]/g, ' ');
   for (const m of clean.matchAll(/[^.?!…\n]+[.?!…]*/g)) {
     const raw = m[0];
     const body = raw.replace(/[.?!…~\-—\s"'“”‘’」』]+$/u, '').trim();

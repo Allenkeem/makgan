@@ -100,8 +100,8 @@ describe('매수와 쪽 나누기', () => {
 
   it('예시 대본 「막차」의 원고지 배치는 바뀌지 않는다', () => {
     const L = gwLines(sample());
-    expect(L).toHaveLength(38);
-    expect(sheetCount(L)).toBe(4);
+    expect(L).toHaveLength(207);
+    expect(sheetCount(L)).toBe(21);
   });
 });
 

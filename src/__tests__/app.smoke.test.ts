@@ -37,18 +37,18 @@ afterEach(() => vi.useRealTimers());
 describe('화면', () => {
   it('처음 열면 예시 대본 「막차」', () => {
     expect($<HTMLInputElement>('#title').value).toBe('막차');
-    expect(blocks()).toHaveLength(21);
-    expect($('#sub').textContent).toContain('원고지 4매');
-    expect($('#ccount').textContent).toBe('3명');
-    expect($$('#outline button').map((b) => b.textContent)).toHaveLength(3);
+    expect(blocks()).toHaveLength(127);
+    expect($('#sub').textContent).toContain('원고지 21매');
+    expect($('#ccount').textContent).toBe('4명');
+    expect($$('#outline button').map((b) => b.textContent)).toHaveLength(6); // 막 2 + 장 4
   });
 
-  it('마지막 대사 끝에서 Enter → 새 대사, 화자는 상대(수진)', () => {
+  it('마지막 지문 끝에서 Enter → 새 대사, 화자는 교대 규칙(경호 다음이니 역무원)', () => {
     const ta = blocks().at(-1)!.querySelector('textarea')!;
     ta.setSelectionRange(ta.value.length, ta.value.length);
     key(ta, { key: 'Enter' });
-    expect(blocks()).toHaveLength(22);
-    expect(speakers().at(-1)).toBe('수진');
+    expect(blocks()).toHaveLength(128);
+    expect(speakers().at(-1)).toBe('역무원');
     expect(document.activeElement).toBe(blocks().at(-1)!.querySelector('textarea'));
   });
 
@@ -56,7 +56,7 @@ describe('화면', () => {
     const ta = blocks().at(-1)!.querySelector('textarea')!;
     key(ta, { key: 'Enter', isComposing: true });
     key(ta, { key: 'Enter', keyCode: 229 });
-    expect(blocks()).toHaveLength(21);
+    expect(blocks()).toHaveLength(127);
   });
 
   it('"이름:" 입력으로 새 인물 등록, 되돌리기로 복구', () => {
@@ -65,9 +65,9 @@ describe('화면', () => {
     key(ta, { key: 'Enter' });
     type(blocks().at(-1)!.querySelector('textarea')!, '역장:');
     expect(speakers().at(-1)).toBe('역장');
-    expect($('#ccount').textContent).toBe('4명');
+    expect($('#ccount').textContent).toBe('5명');
     $('#bUndo').click();
-    expect($('#ccount').textContent).toBe('3명');
+    expect($('#ccount').textContent).toBe('4명');
   });
 
   it('Alt+2 / Tab', () => {
@@ -82,15 +82,15 @@ describe('화면', () => {
     $('[data-view="book"]').click();
     expect(document.body.classList.contains('book')).toBe(true);
     expect($('#bookv .bspread .btitle h2').textContent).toBe('막차'); // 1쪽 = 표제지
-    expect($$('#bookv .bspread .btitle .bcast li').map((li) => li.textContent)).toEqual(['수진', '경호', '역무원']);
+    expect($$('#bookv .bspread .btitle .bcast li').map((li) => li.textContent)).toEqual(['수진', '경호', '역무원', '점원']);
     expect($('#bookv .bpos').textContent).toMatch(/^1쪽 \/ \d+쪽$/);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect($('#bookv .bpos').textContent).toMatch(/^2/); // jsdom은 높이를 재지 못해 본문이 한 쪽에 들어간다
     expect($('#bookv .bspread .bline b').textContent).toBe('수진');
 
     $('[data-view="role"]').click();
-    expect($$('#rolev .rchips button').map((b) => b.textContent)).toEqual(['수진', '경호', '역무원']);
-    expect($('#rolev .rmeta').textContent).toContain('대사 5개 · 60자 · 2개 장 등장');
+    expect($$('#rolev .rchips button').map((b) => b.textContent)).toEqual(['수진', '경호', '역무원', '점원']);
+    expect($('#rolev .rmeta').textContent).toContain('대사 38개 · 495자 · 4개 장 등장');
     expect(localStorage.getItem(STORAGE_KEY + '-view')).toBe('role');
 
     $('[data-view="edit"]').click();
@@ -106,12 +106,12 @@ describe('화면', () => {
     const box = $<HTMLInputElement>('#rvoice');
     box.checked = true;
     box.dispatchEvent(new Event('change', { bubbles: true }));
-    expect($$('#rolev .rchips .vcount').map((b) => b.closest('button')!.textContent)).toEqual(['역무원2']);
-    $<HTMLElement>('#rolev [data-rc] .vcount').closest('button')!.click();
+    expect($$('#rolev .rchips .vcount').map((b) => b.closest('button')!.textContent)).toEqual(['경호1', '역무원1']);
+    $$('#rolev [data-rc]').find((b) => b.textContent!.startsWith('역무원'))!.click();
     const flags = $$('#rolev .vflag').map((f) => f.textContent);
-    expect(flags).toHaveLength(2);
-    expect(flags[0]).toContain('“사람들이 늦는 거지”는 반말');
-    expect($('#rolev .vprof').textContent).toContain('해요체 67%');
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toContain('“셔터 내립니다”는 합쇼체');
+    expect($('#rolev .vprof').textContent).toContain('해요체 77%');
     expect(localStorage.getItem(STORAGE_KEY + '-voice')).toBe('1');
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before); // 대본은 바뀌지 않음
   });

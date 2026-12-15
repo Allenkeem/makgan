@@ -27,6 +27,11 @@ describe('문장 나누기', () => {
     expect(splitSentences('시계는 늘 정확해요.\n사람들이 늦는 거지…')).toHaveLength(2);
     expect(splitSentences('(침묵)')).toEqual([]);
   });
+
+  it('큰따옴표 속 인용(극중극 대사)은 말하는 사람의 말투가 아니므로 뺀다', () => {
+    expect(splitSentences('(대본을 읽으며) "할 말이 없으면 그냥 와도 된다."')).toEqual([]);
+    expect(splitSentences('그분이 “괜찮다”고 하셨어요.')).toEqual([{ text: '그분이  고 하셨어요', question: false }]);
+  });
 });
 
 describe('말투 판정', () => {
@@ -99,17 +104,17 @@ describe('놀람도와 KL', () => {
 });
 
 describe('회귀 자료', () => {
-  it('예시 대본 「막차」: 역무원의 반말 한 문장과 합쇼체 한 문장이 표시된다', () => {
+  it('예시 대본 「막차」: 합쇼체 두 문장이 표시되고, 2막에서 반말로 바뀐 수진의 장별 변화', () => {
     const s = sample(counterIds());
     const r = analyzeVoice(s);
     const id = (n: string) => s.chars.find((c) => c.name === n)!.id;
-    expect(r.profile[id('수진')]).toEqual({ formal: 0, polite: 5, plain: 0 }) // "저기요, …끊겼죠?"는 쉼표로 나누지 않아 한 문장;
-    expect(r.profile[id('역무원')]).toEqual({ formal: 1, polite: 4, plain: 1 });
+    expect(r.profile[id('수진')]).toEqual({ formal: 0, polite: 29, plain: 12 }); // 따옴표 속 극중극 대사는 빠짐
+    expect(r.profile[id('역무원')]).toEqual({ formal: 1, polite: 10, plain: 2 });
     expect(r.flags.map((f) => [nameOf(s, f.charId), f.sentence, f.level])).toEqual([
-      ['역무원', '사람들이 늦는 거지', 'plain'],
       ['역무원', '셔터 내립니다', 'formal'],
+      ['경호', '감사합니다', 'formal'],
     ]);
-    expect(r.drift).toEqual([]); // 2장은 판정된 문장이 적어 장별 변화를 재지 않는다
+    expect(r.drift.map((d) => [nameOf(s, d.charId), d.scene, d.rising])).toEqual([['수진', '2막 · 1장 — 새벽, 같은 파라솔', 'plain']]);
   });
 
   it('demo/voice-demo.txt: 역무원의 실수 한 줄과, 2장에서 반말로 바뀐 수진·경호', () => {
