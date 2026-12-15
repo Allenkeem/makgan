@@ -203,6 +203,22 @@ await check('설정 노트: 질문에 답하고 카드를 추가하면 충돌 4�
   await page.screenshot({ path: resolve(figures, 'notes-cards.png') });
 });
 
+await check('연결 지도: 인물에 올리면 이어진 것만 보이고, 카드를 누르면 아래 카드로 + 캡처', async () => {
+  const map = page.locator('#notesv .gmap');
+  await map.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, -140));
+  const nodes = await page.locator('#notesv .gn').count();
+  assert(nodes >= 7, `노드 ${nodes}개`);
+  await page.locator('#notesv .gn', { hasText: '수진' }).hover();
+  const lit = await page.locator('#notesv .gmap.focus .gn.on').count();
+  assert(lit >= 4, `강조된 노드 ${lit}개`);
+  await page.screenshot({ path: resolve(figures, 'notes-graph.png') });
+  await page.mouse.move(5, 5);
+  await page.locator('#notesv .gn', { hasText: '첫차' }).click();
+  await page.waitForTimeout(400);
+  assert(await page.locator('#notesv .ncard.flash').count() === 1, '카드로 이동 실패');
+});
+
 await check('설정 노트: 근거 링크를 누르면 워드 보기의 그 줄로', async () => {
   await page.locator('#notesv .cf .nev').first().click();
   assert(await page.evaluate(() => document.body.className === '' && document.activeElement?.tagName === 'TEXTAREA'), '이동 실패');

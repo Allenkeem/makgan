@@ -324,6 +324,10 @@ Notation: FR-<area>-<no>. Status: [MVP] implemented, [PLANNED] specified only.
              by scene, each linking back to the Word view.
     FR-NT-03 Candidates: time and place from scene titles, props from stage
              directions; a card is created only when the writer accepts it.
+    FR-NT-04 Connection map (like Obsidian's graph): scenes fixed in order on
+             a horizontal spine, characters above and places/props below,
+             pulled toward the scenes they appear in. Hover shows only what is
+             connected; click goes to the scene or the card.
     FR-QS-01 On request only ("Ask me questions"), three questions, current
              scene first, each with its evidence blocks.
     FR-QS-02 Questions come from gaps (weather, time, one-off props, goals,
@@ -1071,6 +1075,9 @@ PART B. 한국어 명세
              누르면 워드 보기의 그 줄로 간다.
     FR-NT-03 후보 찾기: 장 제목에서 시간·장소, 지문에서 소품 후보를 뽑는다.
              작가가 받아들여야 카드가 된다.
+    FR-NT-04 연결 지도(옵시디언 그래프처럼): 장면을 가로축에 극의 순서대로
+             고정하고, 인물은 위·장소/소품은 아래에서 등장한 장면 쪽으로 끌린다.
+             점에 올리면 이어진 것만 보이고, 누르면 그 장면이나 카드로 간다.
     FR-QS-01 요청할 때만("막혔을 때 질문 받기"), 질문 3개, 지금 장면 먼저,
              질문마다 근거 블록 링크.
     FR-QS-02 빈칸에서 질문을 만든다: 날씨, 시간, 한 번만 나온 소품, 원하는 것,

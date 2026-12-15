@@ -10,6 +10,7 @@ import {
 import { answerQuestion, dismissQuestion, laterQuestion, markAsked, pickQuestions, ruleQuestions, type Question } from '../core/questions';
 import { RULE_LABEL, findConflicts, markIntended } from '../core/conflicts';
 import { icoClose, icoPlus } from './icons';
+import { buildGraph } from '../core/graph';
 
 export interface NotesContext {
   root: HTMLElement;
@@ -91,6 +92,34 @@ export function createNotesView(ctx: NotesContext) {
     </div>`;
   }
 
+  /** 연결 지도(FR-NT-04): 장면은 가로축 순서대로, 인물은 위·카드는 아래 */
+  function graphHTML(s: Script) {
+    const g = buildGraph(s);
+    if (!g.nodes.some((n) => !n.fixed)) return '<p class="gnote">대사가 생기면 장면·인물·카드의 연결이 그려져요.</p>';
+    const byId = new Map(g.nodes.map((n) => [n.id, n]));
+    const spine = g.nodes.filter((n) => n.kind === 'scene').sort((a, b) => a.x - b.x);
+    const lines = g.edges
+      .map((e) => {
+        const [a, b] = [byId.get(e.a)!, byId.get(e.b)!];
+        const w = Math.min(4.5, 0.8 + Math.log2(e.weight + 1));
+        return `<line class="ge e-${e.kind}${e.set ? ' set' : ''}" data-a="${esc(e.a)}" data-b="${esc(e.b)}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`;
+      })
+      .join('');
+    const nodes = g.nodes
+      .map((n) => {
+        const attrs = `class="gn k-${n.kind}" data-n="${esc(n.id)}"${n.goTo ? ` data-go="${esc(n.goTo)}"` : ''} data-show="${esc(n.cardId || '')}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(KIND_LABEL[n.kind] + ' ' + n.label)}"`;
+        if (n.kind === 'scene') return `<g ${attrs}><rect x="-22" y="-12" width="44" height="24" rx="4"/><text dy="4.5" text-anchor="middle">${esc(n.label)}</text></g>`;
+        const r = Math.min(16, 5 + Math.sqrt(n.degree) * 1.6);
+        return `<g ${attrs}><circle r="${r.toFixed(1)}"${n.color ? ` style="--c:${n.color}"` : ''}/><text dy="${(n.kind === 'char' ? -r - 6 : r + 14).toFixed(1)}" text-anchor="middle">${esc(n.label)}</text></g>`;
+      })
+      .join('');
+    const spineLine = spine.length > 1 ? `<line class="gspine" x1="${spine[0].x}" y1="${spine[0].y}" x2="${spine.at(-1)!.x}" y2="${spine.at(-1)!.y}"/>` : '';
+    return `<svg class="gmap" viewBox="0 0 ${g.width} ${g.height}" role="img" aria-label="장면·인물·카드 연결 지도">
+      <text class="gband" x="8" y="16">인물</text><text class="gband" x="8" y="${g.height - 8}">장소·소품</text>
+      ${spineLine}${lines}${nodes}</svg>
+      <p class="gnote">선이 굵을수록 대사·등장이 많아요. 진한 선은 관계나 말투를 정한 두 인물. 점에 올리면 이어진 것만 보이고, 누르면 그곳으로 가요.</p>`;
+  }
+
   function render() {
     const s = ctx.script();
     const scenes = scenesOf(s);
@@ -118,6 +147,10 @@ export function createNotesView(ctx: NotesContext) {
         ? `<ul class="cflist">${conflicts.map((c) => `<li class="cf" data-cf="${esc(c.id)}"><span class="cfrule">${RULE_LABEL[c.rule]}</span><div class="cfbody"><p class="cftitle">${esc(c.title)}</p><p class="cfdetail">${esc(c.detail)}</p><p class="qev">${c.evidence.slice(0, 4).map((id) => evLink(s, scenes, id)).join('')}</p></div><button class="qbtn quiet" data-ok="${esc(c.id)}">의도한 변화예요</button></li>`).join('')}</ul>`
         : '<p class="gnote">부딪히는 곳이 없어요. 말투는 인물 카드에 “말투 → 상대”를 정하면 비교해요.</p>'}
       ${(s.okConflicts || []).length ? `<p class="gnote">“의도한 변화”로 숨긴 것 ${s.okConflicts!.length}개 <button class="linkbtn" id="unhide">다시 보기</button></p>` : ''}
+    </section>
+    <section class="nsec">
+      <div class="nhead"><h3>연결 지도</h3></div>
+      ${graphHTML(s)}
     </section>
     <section class="nsec">
       <div class="nhead"><h3>설정 카드</h3></div>
@@ -155,8 +188,10 @@ export function createNotesView(ctx: NotesContext) {
       render();
       return;
     }
-    const go = t.closest<HTMLElement>('[data-go]');
-    if (go) return ctx.goTo(go.dataset.go!);
+    const gnode = t.closest<SVGGElement>('.gn');
+    if (gnode && !gnode.dataset.go) return showCard(gnode.dataset.show || '');
+    const go = t.closest<HTMLElement | SVGElement>('[data-go]');
+    if (go) return ctx.goTo((go as HTMLElement).dataset.go!);
     const qEl = t.closest<HTMLElement>('[data-q]');
     const act = t.closest<HTMLElement>('[data-act]');
     if (qEl && act && act.tagName === 'BUTTON') {
@@ -185,6 +220,40 @@ export function createNotesView(ctx: NotesContext) {
     const del = t.closest<HTMLElement>('[data-delfact]');
     if (cardEl && del) return change(() => setFact(s, card(cardEl.dataset.card!)!, del.dataset.delfact!, ''));
     if (cardEl && t.closest('[data-delcard]')) return change(() => removeNote(s, cardEl.dataset.card!));
+  });
+
+  /** 지도에서 카드 노드를 누르면 아래 설정 카드로 */
+  function showCard(id: string) {
+    const el = ctx.root.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  }
+
+  /** 지도: 올린 점과 이어진 것만 보이게 */
+  const highlight = (id: string | null) => {
+    const svg = ctx.root.querySelector('.gmap');
+    if (!svg) return;
+    svg.classList.toggle('focus', !!id);
+    const near = new Set<string>(id ? [id] : []);
+    svg.querySelectorAll<SVGLineElement>('.ge').forEach((l) => {
+      const on = !!id && (l.dataset.a === id || l.dataset.b === id);
+      l.classList.toggle('on', on);
+      if (on) near.add(l.dataset.a!).add(l.dataset.b!);
+    });
+    svg.querySelectorAll<SVGGElement>('.gn').forEach((g) => g.classList.toggle('on', near.has(g.dataset.n!)));
+  };
+  ctx.root.addEventListener('mouseover', (e) => highlight((e.target as Element).closest<SVGGElement>('.gn')?.dataset.n ?? null));
+  ctx.root.addEventListener('focusin', (e) => highlight((e.target as Element).closest<SVGGElement>('.gn')?.dataset.n ?? null));
+  ctx.root.addEventListener('keydown', (e) => {
+    const g = (e.target as Element).closest<SVGGElement>('.gn');
+    if (g && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      if (g.dataset.go) ctx.goTo(g.dataset.go);
+      else showCard(g.dataset.show || '');
+    }
   });
 
   ctx.root.addEventListener('submit', (e) => {

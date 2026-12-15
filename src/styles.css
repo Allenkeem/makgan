@@ -205,3 +205,21 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 .nfact input:focus{outline:none;border-bottom-color:var(--acc)}.nfact .qbtn{min-height:30px;padding:2px 10px;font-size:13px}
 @media(max-width:600px){.nsheet{padding:24px 16px 36px}.cf{grid-template-columns:minmax(0,1fr)}.qinput{flex-wrap:wrap}}
 @media(prefers-reduced-motion:no-preference){.qbtn,.nev,.ncard{transition:background .15s,color .15s,border-color .15s}}
+/* 연결 지도 (FR-NT-04) */
+.gmap{display:block;width:100%;height:auto;margin:8px 0 4px;font-family:"IBM Plex Sans KR",sans-serif;overflow:visible}
+.gband{font-size:11px;fill:var(--mute)}
+.gspine{stroke:var(--ink);stroke-width:1.5;opacity:.35}
+.ge{stroke:var(--mute);opacity:.35;stroke-linecap:round}
+.ge.e-talk{stroke-dasharray:3 4;opacity:.3}.ge.e-talk.set{stroke-dasharray:none;stroke:var(--ink);opacity:.6}
+.gn{cursor:pointer;outline:none}
+.gn circle{fill:var(--c,var(--k));stroke:var(--paper);stroke-width:2}
+.gn text{font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gn.k-scene rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.25}.gn.k-scene text{font-weight:600;font-size:12px}
+.gn:focus-visible circle,.gn:focus-visible rect{stroke:var(--acc);stroke-width:3}
+.gmap.focus .ge{opacity:.08}.gmap.focus .gn{opacity:.25}
+.gmap.focus .ge.on{opacity:.85;stroke:var(--ink)}.gmap.focus .gn.on{opacity:1}
+.ncard.flash{animation:nflash 1.2s ease-out}
+@keyframes nflash{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 3px transparent}}
+@media(prefers-reduced-motion:no-preference){.ge,.gn{transition:opacity .15s}}
+@media(prefers-reduced-motion:reduce){.ncard.flash{animation:none;outline:2px solid var(--acc)}}
+
