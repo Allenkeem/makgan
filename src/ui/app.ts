@@ -18,6 +18,7 @@ import { getPref, loadScript, saveScript, setPref } from '../core/storage';
 import { LEVELS, LEVEL_LABEL, analyzeVoice, type VoiceReport } from '../core/voice';
 import { extractDocxText } from './docx';
 import { createNotesView } from './notesView';
+import { icoClose, icoSpot } from './icons';
 
 type View = 'edit' | 'gw' | 'role' | 'notes';
 
@@ -138,7 +139,7 @@ export function startApp(): void {
       S.chars
         .map(
           (c, i) =>
-            `<div class="chr" data-c="${c.id}"><span class="dot" style="--c:${c.color}"></span><input value="${esc(c.name)}" aria-label="인물 이름">${i < 9 ? `<kbd>${ALT}${i + 1}</kbd>` : '<span></span>'}<button class="ib" data-spot aria-pressed="${spot === c.id}" title="이 인물 대사만 강조">◉</button><button class="ib" data-del ${st[c.id] ? 'disabled title="대사가 있는 인물은 삭제할 수 없어요"' : 'title="삭제"'}>✕</button></div>`,
+            `<div class="chr" data-c="${c.id}"><span class="dot" style="--c:${c.color}"></span><input value="${esc(c.name)}" aria-label="인물 이름">${i < 9 ? `<kbd>${ALT}${i + 1}</kbd>` : '<span></span>'}<button class="ib" data-spot aria-pressed="${spot === c.id}" title="이 인물 대사만 강조" aria-label="${esc(c.name)} 대사만 강조">${icoSpot}</button><button class="ib" data-del ${st[c.id] ? 'disabled title="대사가 있는 인물은 삭제할 수 없어요"' : 'title="삭제"'} aria-label="${esc(c.name)} 삭제">${icoClose}</button></div>`,
         )
         .join('') || '<p class="note">인물을 추가하거나 대사 칸에 “이름:”을 입력하세요.</p>';
     const lens = Object.values(st).map((x) => x.len);

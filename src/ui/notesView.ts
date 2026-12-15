@@ -9,6 +9,7 @@ import {
 } from '../core/notes';
 import { answerQuestion, dismissQuestion, laterQuestion, markAsked, pickQuestions, ruleQuestions, type Question } from '../core/questions';
 import { RULE_LABEL, findConflicts, markIntended } from '../core/conflicts';
+import { icoClose, icoPlus } from './icons';
 
 export interface NotesContext {
   root: HTMLElement;
@@ -21,6 +22,9 @@ export interface NotesContext {
   /** 작가가 마지막으로 머문 블록 id */
   currentBlock: () => string | null;
 }
+
+/** 종류 표시: 인물 색 점과 같은 방식의 작은 점 + 글자(알록달록한 배지 대신) */
+const kindTag = (k: NoteKind) => `<span class="nkind k-${k}"><i></i>${KIND_LABEL[k]}</span>`;
 
 const esc = (s: unknown) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -48,8 +52,8 @@ export function createNotesView(ctx: NotesContext) {
 
   function qCard(s: Script, scenes: Scene[], q: Question) {
     const input = q.choices
-      ? `<div class="qchoices">${q.choices.map((c) => `<button class="hbtn" data-act="answer" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
-      : `<form class="qinput" data-act="answer"><input name="v" placeholder="${esc(q.placeholder || '답을 적어 주세요')}" aria-label="답"><button class="hbtn pri">답하기</button></form>`;
+      ? `<div class="qchoices">${q.choices.map((c) => `<button class="qbtn" data-act="answer" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+      : `<form class="qinput" data-act="answer"><input name="v" placeholder="${esc(q.placeholder || '답을 적어 주세요')}" aria-label="답"><button class="qbtn">답하기</button></form>`;
     return `<div class="qcard" data-q="${esc(q.id)}"><p class="qtext">${esc(q.text)}</p>
       ${q.evidence.length ? `<p class="qev">근거 ${q.evidence.map((id) => evLink(s, scenes, id)).join('')}</p>` : ''}
       ${input}
@@ -76,14 +80,14 @@ export function createNotesView(ctx: NotesContext) {
         : n.kind === 'char' ? '' : '<p class="nlinks gnote">대본에 아직 나오지 않아요. 별칭을 넣어 보세요.</p>';
     } else if (n.sceneId && n.sceneId !== 'start') links += `<p class="nlinks"><button data-go="${n.sceneId}">장면으로 가기</button></p>`;
     const facts = n.facts.length
-      ? `<dl class="nfacts">${n.facts.map((f) => `<div><dt>${esc(factLabel(s, f.key))}</dt><dd>${esc(f.value)}${f.from === 'answer' ? ' <span class="nfrom">질문에 답함</span>' : ''}</dd><button class="ib" data-delfact="${esc(f.key)}" title="지우기">✕</button></div>`).join('')}</dl>`
+      ? `<dl class="nfacts">${n.facts.map((f) => `<div><dt>${esc(factLabel(s, f.key))}</dt><dd>${esc(f.value)}${f.from === 'answer' ? ' <span class="nfrom">질문에서</span>' : ''}</dd><button class="ib" data-delfact="${esc(f.key)}" title="지우기" aria-label="${esc(factLabel(s, f.key))} 지우기">${icoClose}</button></div>`).join('')}</dl>`
       : '';
     const own = n.kind === 'place' || n.kind === 'prop' || n.kind === 'other';
     return `<div class="ncard" data-card="${esc(n.id)}">
-      <div class="nctitle"><span class="nkind k-${n.kind}">${KIND_LABEL[n.kind]}</span><b>${esc(n.title)}</b>${own ? `<button class="ib" data-delcard title="카드 지우기">✕</button>` : ''}</div>
+      <div class="nctitle">${kindTag(n.kind)}<b>${esc(n.title)}</b>${own ? `<button class="ib" data-delcard title="카드 지우기" aria-label="${esc(n.title)} 카드 지우기">${icoClose}</button>` : ''}</div>
       ${own ? `<input class="nalias" value="${esc(n.aliases.join(', '))}" placeholder="별칭 (쉼표로 구분, 예: 승강장)" aria-label="별칭">` : ''}
       ${links}${facts}
-      <form class="nfact"><input name="k" placeholder="항목 (예: ${n.kind === 'char' ? '나이' : n.kind === 'scene' ? '날씨' : '시각'})" aria-label="항목"><input name="v" placeholder="값" aria-label="값"><button class="hbtn">추가</button></form>
+      <details class="nfactbox"><summary>${icoPlus}항목</summary><form class="nfact"><input name="k" placeholder="항목 (예: ${n.kind === 'char' ? '나이' : n.kind === 'scene' ? '날씨' : '시각'})" aria-label="항목"><input name="v" placeholder="값" aria-label="값"><button class="qbtn">적기</button></form></details>
     </div>`;
   }
 
@@ -111,14 +115,14 @@ export function createNotesView(ctx: NotesContext) {
     <section class="nsec">
       <div class="nhead"><h3>충돌 점검</h3>${conflicts.length ? `<span class="ncount">${conflicts.length}</span>` : ''}</div>
       ${conflicts.length
-        ? conflicts.map((c) => `<div class="cf" data-cf="${esc(c.id)}"><p class="cftitle"><span class="nkind">${RULE_LABEL[c.rule]}</span>${esc(c.title)}</p><p class="cfdetail">${esc(c.detail)}</p><p class="qev">${c.evidence.slice(0, 4).map((id) => evLink(s, scenes, id)).join('')}</p><button class="hbtn" data-ok="${esc(c.id)}">의도한 변화예요</button></div>`).join('')
+        ? `<ul class="cflist">${conflicts.map((c) => `<li class="cf" data-cf="${esc(c.id)}"><span class="cfrule">${RULE_LABEL[c.rule]}</span><div class="cfbody"><p class="cftitle">${esc(c.title)}</p><p class="cfdetail">${esc(c.detail)}</p><p class="qev">${c.evidence.slice(0, 4).map((id) => evLink(s, scenes, id)).join('')}</p></div><button class="qbtn quiet" data-ok="${esc(c.id)}">의도한 변화예요</button></li>`).join('')}</ul>`
         : '<p class="gnote">부딪히는 곳이 없어요. 말투는 인물 카드에 “말투 → 상대”를 정하면 비교해요.</p>'}
       ${(s.okConflicts || []).length ? `<p class="gnote">“의도한 변화”로 숨긴 것 ${s.okConflicts!.length}개 <button class="linkbtn" id="unhide">다시 보기</button></p>` : ''}
     </section>
     <section class="nsec">
       <div class="nhead"><h3>설정 카드</h3></div>
-      ${cands.length ? `<p class="gnote">대본에서 찾은 후보예요. 누르면 카드가 돼요.</p><div class="rchips ncands">${cands.slice(0, 12).map((c, i) => `<button data-cand="${i}"><span class="nkind k-${c.kind}">${KIND_LABEL[c.kind]}</span>${esc(c.title)} <span class="gnote">${c.count}</span></button>`).join('')}</div>` : ''}
-      <form id="nadd" class="nadd"><select name="kind" aria-label="종류"><option value="prop">소품</option><option value="place">장소</option><option value="other">기타</option></select><input name="title" placeholder="새 카드 (예: 첫차)" aria-label="새 카드 이름"><button class="hbtn">추가</button></form>
+      ${cands.length ? `<p class="gnote">대본에서 찾은 후보예요. 누르면 카드가 돼요.</p><div class="rchips ncands">${cands.slice(0, 12).map((c, i) => `<button data-cand="${i}">${kindTag(c.kind)}${esc(c.title)} <span class="gnote">${c.count}</span></button>`).join('')}</div>` : ''}
+      <form id="nadd" class="nadd"><select name="kind" aria-label="종류"><option value="prop">소품</option><option value="place">장소</option><option value="other">기타</option></select><input name="title" placeholder="새 카드 (예: 첫차)" aria-label="새 카드 이름"><button class="qbtn">카드 추가</button></form>
       ${groups.map((k) => {
         const list = cards.filter((n) => n.kind === k);
         return list.length ? `<h4 class="ngroup">${KIND_LABEL[k]} <span class="gnote">${list.length}</span></h4><div class="ncards">${list.map((n) => cardHTML(s, scenes, n)).join('')}</div>` : '';

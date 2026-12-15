@@ -93,7 +93,7 @@ kbd{font:12px/1 "IBM Plex Sans KR",sans-serif;color:var(--pmute);border:1px soli
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .sum b{display:block;font-size:20px;font-weight:600;white-space:nowrap}
 .sum span{font-size:12px;color:var(--pmute)}
-.kind{margin:0 0 12px;font-size:14px}.kind strong{color:#fff;background:var(--acc);border-radius:5px;padding:2px 8px;font-weight:600;margin-right:6px}
+.kind{margin:0 0 12px;font-size:14px}.kind strong{color:var(--ptext);border:1px solid var(--pmute);border-radius:5px;padding:1px 8px;font-weight:600;margin-right:6px}
 .kind span{color:var(--pmute);font-size:12.5px}
 details.cfg summary{cursor:pointer;color:var(--pmute);font-size:13px;margin-top:12px}
 .cfg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-top:8px}
@@ -140,43 +140,68 @@ body.gw #gwv{display:grid}body.gw .sheet,body.gw [data-add]{display:none}
 .vbar i{display:block;height:100%;background:var(--acc)}
 .vflag{display:block;margin:4px 0 2px calc(var(--namew) + 16px);font:12.5px/1.5 "IBM Plex Sans KR",sans-serif;color:var(--acc)}
 .rl.vhit{box-shadow:inset 3px 0 0 var(--acc)}
-.vdrift{font:12.5px "IBM Plex Sans KR",sans-serif;font-weight:500;color:#fff;background:var(--acc);border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.vdrift{font:12.5px "IBM Plex Sans KR",sans-serif;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .vcount{font-size:11px;line-height:1;color:#fff;background:var(--acc);border-radius:999px;padding:3px 6px;margin-left:2px}
-/* 설정 노트 보기 (FR-NT·FR-QS·FR-CF) */
-#notesv{display:none}body.notes #notesv{display:block}body.notes .sheet,body.notes [data-add]{display:none}
-.nsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:32px 48px 48px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font:15px/1.6 "IBM Plex Sans KR",sans-serif}
-.nsec{padding:0 0 26px;margin:0 0 22px;border-bottom:1px solid var(--line)}.nsec:last-child{border-bottom:0;margin:0;padding:0}
-.nhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.nhead h3{margin:0;font:700 19px/1.3 "Noto Serif KR",serif}
-.nsheet .gnote{color:var(--mute);font-size:13px;margin:4px 0}
-.nsheet .hbtn{border-color:var(--line);color:var(--ink)}.nsheet .hbtn.pri{color:#fff}
-.row-l{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.qcards{display:grid;gap:12px}
-.qcard{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;background:var(--curbg)}
-.qtext{margin:0 0 8px;font:600 17px/1.5 "Noto Serif KR",serif}
-.qev{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mute)}
-.nev{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:999px;padding:2px 10px;font:12.5px "IBM Plex Sans KR",sans-serif}
-.nev:hover{color:var(--ink);border-color:var(--mute)}
-.qinput{display:flex;gap:8px}.qinput input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper);font-size:15px}
-.qchoices{display:flex;gap:8px}
-.qact{display:flex;gap:6px;margin-top:8px}.qact button{background:transparent;border:0;color:var(--mute);font-size:13px;padding:4px 6px;border-radius:6px}.qact button:hover{background:var(--line);color:var(--ink)}
-.ncount{font-size:12px;color:#fff;background:var(--acc);border-radius:999px;padding:2px 9px}
-.cf{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
-.cftitle{margin:0;font-weight:600}.cfdetail{margin:4px 0;color:var(--mute);font-size:14px}
-.cf .hbtn{min-height:32px;padding:4px 10px;font-size:13px}
-.linkbtn{background:none;border:0;color:var(--acc);font-size:13px;padding:0;text-decoration:underline}
-.nkind{display:inline-block;font-size:11.5px;font-weight:600;border-radius:5px;padding:1px 6px;margin-right:6px;background:var(--line);color:var(--ink);vertical-align:1px}
-.nkind.k-char{background:#fde8ec;color:#a3142c}.nkind.k-scene{background:#e5eefc;color:#1f4fa0}.nkind.k-place{background:#e2f4ec;color:#11704f}.nkind.k-prop{background:#f8efdc;color:#7d5608}.nkind.k-other{background:#eee6f8;color:#5e2f9a}
-.ncands{margin:8px 0}.ncands button{color:var(--ink);border-color:var(--line)}
-.nadd{display:flex;gap:8px;margin:10px 0 4px}.nadd input,.nadd select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--paper);font-size:15px}.nadd input{flex:1}
-.ngroup{margin:20px 0 8px;font-size:14px}
-.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.ncard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px;align-content:start}
-.nctitle{display:flex;align-items:center;gap:2px}.nctitle b{flex:1}.nctitle .ib,.nfacts .ib{color:var(--mute);width:26px;height:26px}.nctitle .ib:hover,.nfacts .ib:hover{background:var(--line);color:var(--ink)}
-.nalias{border:1px dashed var(--line);border-radius:6px;padding:4px 8px;font-size:12.5px;background:transparent;color:var(--ink)}
-.nlinks{margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;color:var(--mute)}
-.nlinks button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px}
-.nfacts{margin:4px 0;display:grid;gap:2px}.nfacts div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;font-size:13.5px}
-.nfacts dt{color:var(--mute)}.nfacts dd{margin:0}.nfrom{font-size:11px;color:var(--acc)}
-.nfact{display:flex;gap:4px;margin-top:4px}.nfact input{min-width:0;flex:1;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12.5px;background:transparent}.nfact .hbtn{min-height:28px;padding:2px 8px;font-size:12px}
-@media(max-width:600px){.nsheet{padding:22px 14px 32px}}
 
+/* 아이콘 (src/ui/icons.ts) */
+.ico{display:block;flex:none}
+
+/* 설정 노트 보기 (FR-NT·FR-QS·FR-CF) — 연출 노트처럼: 상자 대신 선, 크림슨은 주 동작과 상태에만 */
+#notesv{display:none}body.notes #notesv{display:block}body.notes .sheet,body.notes [data-add]{display:none}
+.nsheet{background:var(--paper);color:var(--ink);max-width:860px;padding:40px 56px 56px;border-radius:4px;box-shadow:0 30px 60px -30px #000c;font:15px/1.6 "IBM Plex Sans KR",sans-serif}
+.nsec+.nsec{margin-top:44px}
+.nhead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.nhead h3{margin:0;font:700 21px/1.3 "Noto Serif KR",serif}
+.nsheet .gnote{color:var(--mute);font-size:13px;margin:4px 0;max-width:68ch}
+.nsheet .hbtn{border-color:var(--line);color:var(--ink)}.nsheet .hbtn.pri{color:#fff;border-color:var(--acc)}
+.row-l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+/* 질문: 원고지에 끼운 쪽지 — 명조 질문 + 밑줄 하나 */
+.qcard{padding:20px 0 16px;border-top:1px solid var(--line)}
+.qcard:last-child{border-bottom:1px solid var(--line)}
+.qtext{margin:0 0 6px;font:600 18px/1.55 "Noto Serif KR",serif;max-width:40em}
+.qev{margin:2px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:12.5px;color:var(--mute)}
+.nev{border:0;background:none;padding:0;color:var(--mute);font:12.5px "IBM Plex Sans KR",sans-serif;text-decoration:underline dotted;text-underline-offset:3px}
+.nev:hover{color:var(--ink);text-decoration-style:solid}
+.qinput{display:flex;gap:12px;align-items:end;max-width:40em}
+.qinput input{flex:1;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 0;background:transparent;font:16px/1.5 "Noto Serif KR",serif;color:var(--ink)}
+.qinput input:focus{outline:none;border-bottom:2px solid var(--acc);padding-bottom:5px}
+.qinput input::placeholder{color:var(--mute);opacity:.7}
+.qchoices{display:flex;gap:8px}
+.qbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;padding:6px 14px;min-height:36px;font:500 14px "IBM Plex Sans KR",sans-serif;white-space:nowrap}
+.qbtn:hover{background:var(--ink);color:var(--paper)}
+.qbtn.quiet{border-color:var(--line);color:var(--mute)}.qbtn.quiet:hover{background:var(--line);color:var(--ink)}
+.qact{display:flex;gap:4px;margin-top:10px}.qact button{background:transparent;border:0;color:var(--mute);font-size:13px;padding:4px 8px;margin-left:-8px;border-radius:6px}.qact button+button{margin-left:0}.qact button:hover{background:var(--line);color:var(--ink)}
+/* 충돌: 촘촘한 목록 */
+.ncount{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:999px;padding:1px 9px;align-self:center}
+.cflist{list-style:none;margin:12px 0 0;padding:0}
+.cf{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.cf:last-child{border-bottom:1px solid var(--line)}
+.cfrule{font-size:12.5px;font-weight:600;color:var(--acc);padding-top:2px}
+.cftitle{margin:0;font-weight:600}.cfdetail{margin:2px 0 4px;color:var(--mute);font-size:14px}
+.cf .qev{margin:0}
+.linkbtn{background:none;border:0;color:var(--ink);font-size:13px;padding:0;text-decoration:underline;text-underline-offset:3px}
+/* 종류: 인물 색 점과 같은 점 + 글자 */
+.nkind{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);margin-right:8px;white-space:nowrap}
+.nkind i{width:7px;height:7px;border-radius:50%;background:var(--k,var(--mute))}
+.k-char{--k:#d21f3c}.k-scene{--k:#2f6fd6}.k-place{--k:#16936a}.k-prop{--k:#b07a10}.k-other{--k:#8247c9}
+.ncands{margin:10px 0}.nsheet .ncands button{color:var(--ink);border-color:var(--line);font-size:14px}.nsheet .ncands button:hover{border-color:var(--ink)}
+.nadd{display:flex;gap:10px;align-items:end;margin:12px 0 4px;max-width:40em}
+.nadd select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--paper);color:var(--ink);font-size:14px}
+.nadd input{flex:1;border:0;border-bottom:1px solid var(--ink);padding:6px 0;background:transparent;font-size:15px;color:var(--ink)}
+.nadd input:focus{outline:none;border-bottom:2px solid var(--acc);padding-bottom:5px}
+.ngroup{margin:26px 0 10px;font-size:14px;font-weight:600}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ncard{border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.nctitle{display:flex;align-items:center}.nctitle b{flex:1;font:600 15.5px/1.4 "Noto Serif KR",serif}
+.nctitle .ib,.nfacts .ib{color:var(--mute);width:28px;height:28px}.nctitle .ib:hover,.nfacts .ib:hover{background:var(--line);color:var(--ink)}
+.nalias{border:0;border-bottom:1px dashed var(--line);padding:3px 0;font-size:12.5px;background:transparent;color:var(--ink)}
+.nlinks{margin:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:12.5px;color:var(--mute)}
+.nlinks button{border:0;background:none;padding:0;color:var(--ink);font-size:12.5px;text-decoration:underline dotted;text-underline-offset:3px}.nlinks button:hover{text-decoration-style:solid}
+.nfacts{margin:2px 0;display:grid;gap:2px}.nfacts div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.nfacts dt{color:var(--mute)}.nfacts dd{margin:0}.nfrom{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.nfactbox summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--mute);font-size:12.5px;border-radius:6px;padding:2px 6px 2px 2px}
+.nfactbox summary::-webkit-details-marker{display:none}.nfactbox summary:hover{color:var(--ink);background:var(--line)}
+.nfactbox[open] summary{color:var(--ink)}
+.nfact{display:flex;gap:6px;margin-top:6px;align-items:center}.nfact input{min-width:0;flex:1;border:0;border-bottom:1px solid var(--line);padding:4px 0;font-size:13px;background:transparent;color:var(--ink)}
+.nfact input:focus{outline:none;border-bottom-color:var(--acc)}.nfact .qbtn{min-height:30px;padding:2px 10px;font-size:13px}
+@media(max-width:600px){.nsheet{padding:24px 16px 36px}.cf{grid-template-columns:minmax(0,1fr)}.qinput{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.qbtn,.nev,.ncard{transition:background .15s,color .15s,border-color .15s}}

@@ -99,3 +99,14 @@
 - 테스트 143개(시간 표현, 카드·후보·연결, 질문 규칙·우선순위·답·무시, 충돌 4종·의도한 변화). 실제 Chrome 18/18.
 - `figures/notes-questions.png`, `notes-conflicts.png`, `notes-cards.png`.
 - 다음: 한 파일 빌드(교수님 더블클릭용), 보고서 초안, 5분 영상 대본.
+
+## 2026-12-15 — 디자인 다듬기 (외부 디자인 스킬 적용)
+- 스킬: anthropics/skills의 frontend-design, pbakaus/impeccable, nextlevelbuilder/ui-ux-pro-max를 받아 내용을 읽은 뒤
+  프로젝트 `.claude/skills/`에 설치(git 제외, 약 6MB). web-artifacts-builder는 React+shadcn 새 프로젝트용이라 제외.
+  impeccable의 실행 스크립트는 GitHub에서 미리 컴파일된 엔진을 내려받아 실행하므로 돌리지 않고, 참고 문서만 쓰는 대체 방식으로 진행.
+  ui-ux-pro-max의 디자인 시스템 추천(청록 SaaS 팔레트, 한글 없는 Plus Jakarta Sans)은 맞지 않아 버리고 점검표만 사용.
+- 간이 진단(impeccable Operate 모드 기준): 설정 노트가 같은 모양 카드뿐이라 위계가 없음, 크림슨 남용, 유니코드 기호 아이콘,
+  카드마다 늘 펼쳐진 입력칸. 김찬우 결정: 무대+원고지 콘셉트는 유지하고 다듬기, 설정 노트 중심 + 전체는 가볍게.
+- 바꾼 것: 질문 = 상자 없이 명조 질문 + 원고지 밑줄 답칸, 충돌 = 줄로 나눈 목록, 종류 = 색 점 + 글자, 사실 입력은 "+ 항목"으로 접음,
+  크림슨은 주 동작("질문 받기")과 상태 표시에만, 단막극·말투 변화 배지는 외곽선, ◉ ✕ → SVG 아이콘(`src/ui/icons.ts`).
+- 테스트 143개, 실제 Chrome 18/18. 캡처 갱신.
