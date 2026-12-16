@@ -164,7 +164,11 @@ details.cfg summary{cursor:pointer;color:var(--pmute);font-size:13px;margin-top:
 .qact{display:flex;gap:4px;margin-top:10px}.qact button{background:transparent;border:0;color:var(--mute);font-size:13px;padding:4px 8px;margin-left:-8px;border-radius:6px}.qact button+button{margin-left:0}.qact button:hover{background:var(--line);color:var(--ink)}
 /* 충돌: 촘촘한 목록 */
 .ncount{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:999px;padding:1px 9px;align-self:center}
-.cflist{list-style:none;margin:12px 0 0;padding:0}
+.cflist{list-style:none;margin:6px 0 0;padding:0}
+.cfgroup+.cfgroup{margin-top:22px}
+.cfghead{margin:14px 0 0;font-weight:600;font-size:14px}
+.cfmore{margin-top:8px}
+.cfgroup .cf{grid-template-columns:minmax(0,1fr) auto}.cfgroup .cfrule{display:none}
 .cf{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .cf:last-child{border-bottom:1px solid var(--line)}
 .cfrule{font-size:12.5px;font-weight:600;color:var(--acc);padding-top:2px}

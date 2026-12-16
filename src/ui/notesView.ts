@@ -8,7 +8,7 @@ import {
   KIND_LABEL, addNote, allCards, candidatesOf, factLabel, mentionsOf, removeNote, scenesOf, setFact, speakingScenes, type Scene,
 } from '../core/notes';
 import { answerQuestion, dismissQuestion, laterQuestion, markAsked, pickQuestions, ruleQuestions, type Question } from '../core/questions';
-import { RULE_LABEL, findConflicts, markIntended } from '../core/conflicts';
+import { RULE_LABEL, findConflicts, markIntended, type Conflict, type ConflictRule } from '../core/conflicts';
 import { icoClose, icoPlus } from './icons';
 import { buildGraph } from '../core/graph';
 
@@ -32,6 +32,11 @@ const esc = (s: unknown) =>
 
 export function createNotesView(ctx: NotesContext) {
   let shown: Question[] = [];
+  /** 충돌 점검: "더 보기"로 펼친 종류 */
+  const expanded = new Set<ConflictRule>();
+  /** 작가가 정한 설정과 부딪히는 것 먼저, 통계로 찾은 "평소와 다른 말투"는 마지막 */
+  const CF_ORDER: ConflictRule[] = ['speech', 'clock', 'timeline', 'voice'];
+  const CF_LIMIT = 4;
   const later = new Set<string>();
   let asked = false;
 
@@ -92,6 +97,10 @@ export function createNotesView(ctx: NotesContext) {
     </div>`;
   }
 
+  function cfItem(s: Script, scenes: Scene[], c: Conflict) {
+    return `<li class="cf" data-cf="${esc(c.id)}"><span class="cfrule">${RULE_LABEL[c.rule]}</span><div class="cfbody"><p class="cftitle">${esc(c.title)}</p><p class="cfdetail">${esc(c.detail)}</p><p class="qev">${c.evidence.slice(0, 4).map((id) => evLink(s, scenes, id)).join('')}</p></div><button class="qbtn quiet" data-ok="${esc(c.id)}">의도한 변화예요</button></li>`;
+  }
+
   /** 연결 지도(FR-NT-04): 장면은 가로축 순서대로, 인물은 위·카드는 아래 */
   function graphHTML(s: Script) {
     const g = buildGraph(s);
@@ -147,7 +156,16 @@ export function createNotesView(ctx: NotesContext) {
     <section class="nsec">
       <div class="nhead"><h3>충돌 점검</h3>${conflicts.length ? `<span class="ncount">${conflicts.length}</span>` : ''}</div>
       ${conflicts.length
-        ? `<ul class="cflist">${conflicts.map((c) => `<li class="cf" data-cf="${esc(c.id)}"><span class="cfrule">${RULE_LABEL[c.rule]}</span><div class="cfbody"><p class="cftitle">${esc(c.title)}</p><p class="cfdetail">${esc(c.detail)}</p><p class="qev">${c.evidence.slice(0, 4).map((id) => evLink(s, scenes, id)).join('')}</p></div><button class="qbtn quiet" data-ok="${esc(c.id)}">의도한 변화예요</button></li>`).join('')}</ul>`
+        ? CF_ORDER.map((rule) => {
+            // 같은 종류 안에서는 더 드문(놀람도가 큰) 것부터, 같으면 대본 순서
+            const list = conflicts.filter((c) => c.rule === rule).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+            if (!list.length) return '';
+            const open = expanded.has(rule) || list.length <= CF_LIMIT;
+            const more = list.length - CF_LIMIT;
+            return `<div class="cfgroup"><p class="cfghead">${RULE_LABEL[rule]} <span class="gnote">${list.length}건</span></p>
+              <ul class="cflist">${(open ? list : list.slice(0, CF_LIMIT)).map((c) => cfItem(s, scenes, c)).join('')}</ul>
+              ${list.length > CF_LIMIT ? `<button class="linkbtn cfmore" data-more="${rule}">${open ? '접기' : `${more}건 더 보기`}</button>` : ''}</div>`;
+          }).join('')
         : '<p class="gnote">부딪히는 곳이 없어요. 말투는 인물 카드에 “말투 → 상대”를 정하면 비교해요.</p>'}
       ${(s.okConflicts || []).length ? `<p class="gnote">“의도한 변화”로 숨긴 것 ${s.okConflicts!.length}개 <button class="linkbtn" id="unhide">다시 보기</button></p>` : ''}
     </section>
@@ -209,6 +227,13 @@ export function createNotesView(ctx: NotesContext) {
         render();
       } else if (act.dataset.act === 'dismiss') change(() => dismissQuestion(s, q));
       return;
+    }
+    const more = t.closest<HTMLElement>('[data-more]');
+    if (more) {
+      const rule = more.dataset.more as ConflictRule;
+      if (expanded.has(rule)) expanded.delete(rule);
+      else expanded.add(rule);
+      return render();
     }
     const ok = t.closest<HTMLElement>('[data-ok]');
     if (ok) return change(() => markIntended(s, ok.dataset.ok!));

@@ -18,6 +18,8 @@ export interface Conflict {
   detail: string;
   /** 근거 블록(누르면 워드 보기의 그 줄로) */
   evidence: string[];
+  /** 같은 종류 안에서 먼저 보여 줄 순서(클수록 먼저). 평소 말투는 놀람도(비트) */
+  score?: number;
 }
 
 export const RULE_LABEL: Record<ConflictRule, string> = { speech: '말투 설정', voice: '평소 말투', clock: '시각', timeline: '시간 순서' };
@@ -83,6 +85,7 @@ export function findConflicts(s: Script): Conflict[] {
       title: `${name(f.charId)}의 평소와 다른 말투`,
       detail: `${quote(f.sentence)}는 ${LEVEL_LABEL[f.level]}. ${toWhom} ${LEVEL_LABEL[f.usual]}이고, 이렇게 말할 확률은 ${Math.round(f.prob * 100)}% (놀람도 ${f.bits.toFixed(1)}비트)`,
       evidence: [f.blockId],
+      score: f.bits,
     });
   }
 

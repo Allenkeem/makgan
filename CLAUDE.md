@@ -53,7 +53,9 @@
 ## 명령 (경로에 `&`가 있어 npm 스크립트는 모두 `node node_modules/...`로 직접 실행한다)
 - `npm run dev` — 개발 서버, `npm run build` — 타입 검사 + `dist/` 빌드
 - `npm test` — 단위·차등·화면 스모크 테스트, `npm run typecheck`
-- `npm run build && npm run check:browser` — 실제 Chrome으로 확인하고 `figures/` 캡처 갱신
+- `npm run build:single` — 더블클릭으로 열리는 한 파일 `dist-single/makgan.html`(오프라인·.docx 포함, 제출용)
+- `npm run build && npm run build:single && npm run check:browser` — 실제 Chrome으로 확인하고 `figures/` 캡처 갱신
+  (이 환경에서는 기존 `dist/`가 있으면 Vite 빌드가 조용히 멈추므로 `rm -rf ./dist` 후 빌드)
 - `npm run eval:sample` / `eval:score` / `eval:report` — 말투 판정 평가(표본 뽑기 / 채점 → `eval/results-chayka.md` / 대본 전체 결과)
 
 ## MVP에 이미 구현된 것 (proposal.txt의 [MVP] 항목)
@@ -101,7 +103,7 @@ proposal.txt 6장과 prototype 코드가 같은 기준이다. 옮길 때 동작�
 - 개인 프로젝트 요건이 "AI 기반 해결책을 제안하거나 구현". MVP2(4.12)를 규칙 기반으로 구현하고 LLM 버전은 설계로 제안.
 - 일정: 월 설계·설정 노트 / 화 질문 카드·충돌 점검 / 수 다듬기·브라우저 확인·한 파일 빌드·보고서 초안·영상 대본 / 목 영상·제출.
 - 우선순위를 미룬 것: 『갈매기』 정답 200개 달기(`eval/label.html`). 시간이 남으면 수요일에.
-- 제출 zip에서 교수님이 더블클릭으로 열 수 있게 한 파일 빌드가 필요하다(지금 `dist/`는 file://에서 모듈 스크립트가 막힘).
+- ~~한 파일 빌드~~ (2026-12-16 완료: `npm run build:single` → `dist-single/makgan.html`, file://·오프라인 확인).
 
 ## 다음 단계
 0. **MVP2(제안서 4.12) — 기말 전 최우선.** 설정 노트 → 질문 카드 → 충돌 점검 → 한 파일 빌드.
