@@ -12,7 +12,8 @@
     "check:browser": "node scripts/browser-check.mjs",
     "eval:sample": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts sample",
     "eval:score": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts score",
-    "eval:report": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts report"
+    "eval:report": "node node_modules/tsx/dist/cli.mjs eval/voice-eval.ts report",
+    "build:single": "node node_modules/typescript/bin/tsc --noEmit && node scripts/build-single.mjs"
   },
   "type": "module",
   "devDependencies": {

@@ -9,3 +9,4 @@ eval/private/
 # 외부 디자인 스킬(출처: anthropics/skills, pbakaus/impeccable, nextlevelbuilder/ui-ux-pro-max-skill). 용량이 커서 저장소에는 넣지 않음
 .claude/skills/
 .impeccable/
+dist-single/

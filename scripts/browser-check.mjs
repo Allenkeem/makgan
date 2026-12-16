@@ -6,9 +6,9 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const figures = resolve(root, 'figures');
@@ -242,6 +242,30 @@ await check('연결 지도: 인물에 올리면 이어진 것만 보이고, 카�
 await check('설정 노트: 근거 링크를 누르면 워드 보기의 그 줄로', async () => {
   await page.locator('#notesv .cf .nev').first().click();
   assert(await page.evaluate(() => document.body.className === '' && document.activeElement?.tagName === 'TEXTAREA'), '이동 실패');
+});
+
+await check('한 파일 빌드: 더블클릭처럼 file://로, 인터넷 없이 열고 .docx까지 가져오기', async () => {
+  const single = resolve(root, 'dist-single/makgan.html');
+  if (!existsSync(single)) throw new Error('dist-single/makgan.html 없음 — npm run build:single 먼저');
+  const off = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await off.setOffline(true); // 글꼴 CDN도 막힌 상태 = 오프라인
+  const q = await off.newPage();
+  const errs2 = [];
+  q.on('pageerror', (e) => errs2.push(e.message));
+  await q.goto(pathToFileURL(single).href);
+  await q.waitForSelector('#page .blk', { timeout: 10000 });
+  assert((await q.locator('#page .blk').count()) === 127, '예시 대본이 안 열림');
+  await q.click('[data-view="book"]');
+  await q.waitForSelector('#bookv .btitle');
+  await q.click('[data-view="notes"]');
+  await q.click('#ask');
+  assert((await q.locator('#notesv .qcard').count()) === 3, '질문 받기 실패');
+  await q.click('[data-view="edit"]');
+  await q.click('#bImport');
+  await q.setInputFiles('#fl', resolve(root, 'src/__fixtures__/colon.docx'));
+  await q.waitForFunction(() => document.querySelector('#fmsg')?.textContent?.includes('불러옴'), null, { timeout: 10000 });
+  assert(errs2.length === 0, errs2.join(' | '));
+  await off.close();
 });
 
 await check('페이지 오류 없음', async () => {
