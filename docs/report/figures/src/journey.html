@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan writer journey figure</title>
+<!-- 보고서 그림: 작가가 막간을 만나는 네 순간(작가 입장). ?lang=ko | en. render.mjs 로 PNG. 예시는 「막차」 예시 대본과 demo/makcha-demo.txt의 실제 출력. -->
+<style>
+  :root { --ink:#231c27; --mute:#756d79; --plum:#2a1f2d; --accent:#c8243f; --paper:#fffdf9; --bg:#f6f1ea; --line:#d9cfc3; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; background: var(--bg); color: var(--ink); position: relative; overflow: hidden;
+         font-family: 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif; }
+  .serif { font-family: 'Noto Serif KR', serif; }
+  .a { position: absolute; }
+  svg { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .rowl { position: absolute; left: 28px; width: 132px; font-size: 14px; font-weight: 700; color: var(--mute); line-height: 1.35; letter-spacing: .02em; }
+  .moment { position: absolute; display: flex; align-items: center; gap: 12px; z-index: 2; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--plum); color: #fff; display: grid; place-items: center; font: 700 19px 'Noto Serif KR', serif; }
+  .mt { font: 700 26px 'Noto Serif KR', serif; }
+  .think { position: absolute; z-index: 2; background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 14px 20px;
+           font: 500 19px/1.4 'Noto Serif KR', serif; color: #3b3340; }
+  .think::after { content: ''; position: absolute; left: 34px; bottom: -11px; width: 18px; height: 18px; background: #fff;
+                  border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); transform: rotate(45deg); }
+  .card { position: absolute; z-index: 2; background: var(--paper); border-radius: 12px; padding: 16px 18px;
+          box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px rgba(42,31,45,.10); border: 1px solid #e8dfd3; }
+  .card .k { font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing: .04em; margin-bottom: 8px; }
+  .q { font: 600 18px/1.5 'Noto Serif KR', serif; }
+  .ans { margin-top: 14px; border-bottom: 1.5px solid #c9a9ae; height: 26px; font-size: 14px; color: #a99aa0; }
+  .ev { margin-top: 10px; font-size: 13.5px; color: var(--mute); }
+  .ev u { color: #8a3a4a; text-decoration-color: #d9a8b1; }
+  .lines { display: grid; grid-template-columns: 70px 1fr; row-gap: 7px; font: 500 17px/1.45 'Noto Serif KR', serif; }
+  .lines .n { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .hint { margin-top: 12px; font-size: 13.5px; color: var(--mute); }
+  .kv { font-size: 15px; line-height: 1.7; }
+  .kv b { font-weight: 700; } .kv .empty { color: #b3a8ad; }
+  .ct { font: 600 17.5px/1.5 'Noto Serif KR', serif; }
+  .cd { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+  .choices { position: absolute; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { background: #fff; border: 1.5px solid var(--plum); border-radius: 999px; padding: 6px 14px; font-size: 14.5px; font-weight: 500; }
+  .pill.main { background: var(--plum); color: #fff; }
+  .pill.ghost { border-color: var(--line); color: var(--mute); }
+  .behind { position: absolute; left: 20px; width: 1560px; background: #ece5db; border-radius: 14px; }
+  .bt { position: absolute; z-index: 2; font-size: 14px; line-height: 1.55; color: #4a424e; }
+  .bt .s { display: block; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: var(--mute); }
+  .bt .s.p { color: var(--accent); }
+  .loop { position: absolute; z-index: 2; left: 190px; width: 1390px; background: var(--plum); color: #fff; border-radius: 14px;
+          display: flex; align-items: center; gap: 18px; padding: 0 26px; font-size: 16.5px; }
+  .loop b { font: 700 19px 'Noto Serif KR', serif; white-space: nowrap; }
+  .loop span { opacity: .9; }
+</style>
+</head>
+<body>
+<svg width="1600" height="900"><g id="g" fill="none"></g>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a1f2d"/></marker></defs>
+</svg>
+<div id="root"></div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const L = {
+  ko: {
+    rows: ['작가의 순간', '속마음', '막간이 보여 주는 것', '작가의 선택', '뒤에서 하는 일'],
+    m: ['쓴다', '막힌다', '정리한다', '다시 읽는다'],
+    think: ['“인물 이름은 이제<br>그만 치고 싶다.”', '“다음에 뭘 쓰지?”', '“그 캐리어,<br>어디어디 나왔더라?”', '“앞뒤가 맞나?”'],
+    c0k: '워드 보기 · Enter를 치면 다음 화자를 제안',
+    c0: [['수진', '#d21f3c', '저기요, 막차 아직 안 끊겼죠?'], ['역무원', '#2f6fd6', '방금 떠났어요.'], ['수진', '#d21f3c', '이 분이요?']],
+    c0h: '정렬도, 이름 반복도 없다.<br>쓰는 동안 대본이 데이터로 쌓인다.',
+    c1k: '질문 받기 · 지금 장면부터 3개',
+    c1q: '1막 2장 역 앞 편의점 파라솔 —<br>바깥 날씨와 계절은 어떤가요?',
+    c1a: '예: 늦가을, 비가 그친 직후', c1e: '근거 <u>1막 2장 장 제목</u> · <u>첫 지문</u>',
+    c2k: '설정 카드 · 소품',
+    c2: '<b>캐리어</b><br>나온 곳 &nbsp;1막 1·2장, 2막 1·2장 (모든 장)<br>쓰임 &nbsp;<span class="empty">아직 정하지 않음</span>',
+    c2h: '연결 지도에서 인물·장면과 이어져 보인다.',
+    c3k: '충돌 점검 · 시각',
+    c3t: '‘첫차’의 시각이 2가지로 나와요',
+    c3d: '1장: 다섯 시 삼십 분 (5:30)<br>2장: 다섯 시 (5:00)',
+    c3e: '근거 <u>1장 역무원</u> · <u>2장 경호</u>',
+    ch: [[['계속 쓴다', 'main']], [['답하기', 'main'], ['나중에', ''], ['필요 없어요', 'ghost']], [['후보를 카드로', 'main'], ['사실 적기', '']], [['고친다', 'main'], ['의도한 변화예요', '']]],
+    now: '지금 · 규칙·통계', next: '다음 · AI 모델 제안',
+    b: [['교대 규칙으로 화자 제안<br>블록 구조로 저장', 'AI 없음 — 쓰는 손은<br>규칙으로 충분하다'],
+        ['빈칸 규칙 9종<br>(날씨·원하는 것·관계·말투…)', '카드·블록 검색(RAG)<br>+ LLM이 질문 문장을 다듬음'],
+        ['지문에서 후보 찾기<br>이름 일치 · 연결 지도 배치', 'LLM이 대사 속 사실 추출<br>별칭 해소("그 남자" → 경호)'],
+        ['시각 정규화 · 시간 순서<br>말투 놀람도 · KL', '말투 분류기(KLUE-RoBERTa)<br>NLI로 의미 모순 판정']],
+    loopB: '작가가 고른 것만 설정 노트에 쌓인다',
+    loopS: '→ 다음 질문과 점검은 그 위에서 돈다 · AI는 대사를 쓰지 않는다 · 대본과 노트는 이 브라우저에만',
+  },
+  en: {
+    rows: ['Moment', 'The writer thinks', 'Makgan shows', 'The writer chooses', 'Behind the scenes'],
+    m: ['Writing', 'Stuck', 'Organizing', 'Re-reading'],
+    think: ['“I’m done typing<br>character names.”', '“What comes next?”', '“That suitcase —<br>where did it appear?”', '“Does it all add up?”'],
+    c0k: 'Word view · Enter suggests the next speaker',
+    c0: [['Sujin', '#d21f3c', 'Excuse me, the last train hasn’t left, has it?'], ['Clerk', '#2f6fd6', 'It just left.'], ['Sujin', '#d21f3c', 'Two minutes?']],
+    c0h: 'No alignment, no retyped names.<br>The script becomes data as it is written.',
+    c1k: 'Ask me · 3 questions, current scene first',
+    c1q: 'Act 1 Scene 2, the parasol outside the station store — what is the weather and season outside?',
+    c1a: 'e.g. late autumn, just after rain', c1e: 'evidence <u>scene title</u> · <u>first direction</u>',
+    c2k: 'Setting card · prop',
+    c2: '<b>Suitcase</b><br>appears in &nbsp;1-1 · 1-2 · 2-1 · 2-2<br>purpose &nbsp;<span class="empty">not decided yet</span>',
+    c2h: 'Linked to characters and scenes on the connection map.',
+    c3k: 'Conflict check · clock time',
+    c3t: '“First train” is given two times',
+    c3d: 'Scene 1: half past five (5:30)<br>Scene 2: five o’clock (5:00)',
+    c3e: 'evidence <u>Scene 1, clerk</u> · <u>Scene 2, Gyeongho</u>',
+    ch: [[['Keep writing', 'main']], [['Answer', 'main'], ['Later', ''], ['Not needed', 'ghost']], [['Accept as card', 'main'], ['Add a fact', '']], [['Fix it', 'main'], ['Intended change', '']]],
+    now: 'NOW · rules & statistics', next: 'NEXT · proposed AI model',
+    b: [['Alternation rule suggests speaker<br>script stored as blocks', 'No AI — rules are enough<br>for the writing hand'],
+        ['9 gap rules<br>(weather, goal, relation, speech…)', 'Retrieve cards & blocks (RAG)<br>+ LLM phrases the question'],
+        ['Candidates from directions<br>name matching · map layout', 'LLM extracts facts from lines<br>alias resolution ("that man" → Gyeongho)'],
+        ['Clock normalization · timeline<br>speech-level surprisal · KL', 'Speech-level classifier (KLUE-RoBERTa)<br>NLI for semantic contradiction']],
+    loopB: 'Only what the writer chooses goes into the notes',
+    loopS: '→ the next questions and checks run on top of them · the AI never writes dialogue · script and notes stay in this browser',
+  },
+}[lang];
+
+const root = document.getElementById('root');
+const add = (cls, x, y, w, html, h) => { const d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; if (w) d.style.width = w + 'px'; if (h) d.style.height = h + 'px'; d.innerHTML = html; root.appendChild(d); return d; };
+
+const X = [190, 540, 890, 1240], CW = 330;
+const Y = { m: 34, think: 108, card: 220, choice: 484, behind: 556, loop: 796 };
+const rowY = [Y.m + 10, Y.think + 18, Y.card + 20, Y.choice + 6, Y.behind + 26];
+L.rows.forEach((r, i) => add('rowl', 28, rowY[i], 132, r));
+
+add('behind', 20, Y.behind, 0, '', 208).style.width = '1560px';
+
+X.forEach((x, i) => {
+  add('moment', x, Y.m, CW, `<div class="num">${i + 1}</div><div class="mt">${L.m[i]}</div>`);
+  add('think', x, Y.think, 0, L.think[i]);
+  const choices = add('choices', x, Y.choice, CW, L.ch[i].map(([t, c]) => `<span class="pill ${c}">${t}</span>`).join(''));
+  const [now, next] = L.b[i];
+  add('bt', x, Y.behind + 20, CW, `<span class="s">${L.now}</span>${now}`);
+  add('bt', x, Y.behind + 112, CW, `<span class="s p">${L.next}</span>${next}`);
+});
+const cardH = 236;
+add('card', X[0], Y.card, CW, `<div class="k">${L.c0k}</div><div class="lines">${L.c0.map(([n, c, t]) => `<div class="n"><span class="dot" style="background:${c}"></span>${n}</div><div>${t}</div>`).join('')}</div><div class="hint">${L.c0h}</div>`, cardH);
+add('card', X[1], Y.card, CW, `<div class="k">${L.c1k}</div><div class="q">${L.c1q}</div><div class="ans">${L.c1a}</div><div class="ev">${L.c1e}</div>`, cardH);
+add('card', X[2], Y.card, CW, `<div class="k">${L.c2k}</div><div class="kv">${L.c2}</div><div class="hint">${L.c2h}</div>`, cardH);
+add('card', X[3], Y.card, CW, `<div class="k">${L.c3k}</div><div class="ct">${L.c3t}</div><div class="cd">${L.c3d}</div><div class="ev">${L.c3e}</div>`, cardH);
+add('loop', 190, Y.loop, 0, `<span style="font-size:30px;line-height:1">↺</span><b>${L.loopB}</b><span>${L.loopS}</span>`, 78);
+
+// 흐름: 순간 사이 화살표, 선택 → 고리 → 처음으로
+const g = document.getElementById('g');
+const p = (d, w = 2.5, dash) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); e.setAttribute('stroke', '#2a1f2d'); e.setAttribute('stroke-width', w); e.setAttribute('marker-end', 'url(#ah)'); if (dash) e.setAttribute('stroke-dasharray', dash); g.appendChild(e); };
+for (let i = 0; i < 3; i++) p(`M${X[i] + CW + 4} ${Y.m + 20} H${X[i + 1] - 8}`);
+// 각 선택에서 아래 고리로
+X.forEach((x) => p(`M${x + 24} ${Y.choice + 40} V${Y.behind - 6}`, 1.6, '4 4'));
+</script>
+</body>
+</html>

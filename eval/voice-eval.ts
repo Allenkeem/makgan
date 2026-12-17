@@ -90,7 +90,10 @@ function sample() {
 function score() {
   const labelsPath = resolve(dir, 'labels.json');
   if (!existsSync(labelsPath)) throw new Error('eval/private/labels.json 이 없습니다. eval/label.html 로 정답을 먼저 다세요.');
-  const labels: Record<string, Gold> = JSON.parse(readFileSync(labelsPath, 'utf8')).labels;
+  const labelFile = JSON.parse(readFileSync(labelsPath, 'utf8'));
+  const labels: Record<string, Gold> = labelFile.labels;
+  // 누가 레이블을 달았는지(사람 / LLM)를 결과에 그대로 밝힌다. labeler가 없으면 label.html로 사람이 단 것.
+  const labeler: string = labelFile.labeler || '사람(eval/label.html, 판정 결과를 보지 않고)';
   const rows = Object.entries(labels).map(([id, gold]) => ({ ...all[+id], gold }));
   const classes: (Level | 'none')[] = [...LEVELS, 'none'];
   const name = (c: Level | 'none' | null) => (c === null || c === 'none' ? '판정 안 함' : LEVEL_LABEL[c]);
@@ -107,7 +110,7 @@ function score() {
   const out: string[] = [];
   out.push(`# 말투 판정 평가 — ${TITLE}`, '');
   out.push(`- 대사 ${speeches.length}개, 문장 ${all.length}개 (괄호 지시 제외, . ? ! … 줄바꿈으로 나눔)`);
-  out.push(`- 무작위 표본 ${rows.length}문장 (시드 ${SEED}), 정답은 사람이 판정 결과를 보지 않고 달았다.`);
+  out.push(`- 무작위 표본 ${rows.length}문장 (시드 ${SEED}), 레이블: ${labeler}`);
   out.push(`- 전체 문장 중 판정한 비율: ${pct(all.filter((a) => a.pred).length, all.length)}`, '');
   out.push('## 핵심 지표', '');
   out.push('| 지표 | 값 | 뜻 |', '|---|---|---|');

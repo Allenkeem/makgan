@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan fan-out figure</title>
+<!-- 보고서 그림: 한 데이터(demo/makcha-demo.txt)가 부품마다 무엇으로 바뀌는지. ?lang=ko | en. render.mjs 로 PNG.
+     모든 값은 이 파일을 실제 src/core 코드에 통과시켜 얻은 출력이다(2026-12-17 실행). -->
+<style>
+  :root { --ink:#1f1a24; --mute:#6f6873; --plum:#2a1f2d; --line:#3d3742;
+          --q:#7a4fa0; --k:#23826c; --c:#c8243f; --m:#2f6fd6; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 1060px; background: #fff; color: var(--ink); position: relative; overflow: hidden;
+         font-family: 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif; }
+  svg { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .d { position: absolute; z-index: 2; }
+  .colh { position: absolute; z-index: 2; font-size: 14px; font-weight: 700; color: var(--mute); letter-spacing: .03em; }
+  .raw { background: #fffdf8; border: 1.5px solid #ddd3c5; border-radius: 12px; padding: 16px 16px 14px; }
+  .raw .t { font: 700 17px 'Noto Serif KR', serif; margin-bottom: 4px; }
+  .raw .f { font-size: 12.5px; color: var(--mute); margin-bottom: 12px; }
+  .ln { display: grid; grid-template-columns: 30px 1fr; align-items: start; font: 500 14.5px/1.55 'Noto Serif KR', serif; padding: 4px 0; }
+  .ln.h { font-weight: 700; }
+  .ln.dir { color: #6a6270; font-style: italic; }
+  .ln.gap { color: #b5adb8; padding: 0 0 0 30px; font-size: 13px; }
+  .mk { display: flex; flex-wrap: wrap; gap: 2px; padding-top: 6px; }
+  .mk i { width: 6px; height: 13px; border-radius: 2px; display: block; }
+  .raw .foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #ddd3c5; font-size: 12.5px; color: var(--mute); line-height: 1.5; }
+  .trunk { background: var(--plum); color: #fff; border-radius: 12px; padding: 16px 14px; font-size: 14px; line-height: 1.55; }
+  .trunk b { display: block; font: 700 17px 'Noto Serif KR', serif; margin-bottom: 6px; }
+  .trunk .s { font-size: 12px; opacity: .7; letter-spacing: .04em; display: block; margin-top: 8px; }
+  .trunk .v { font-weight: 700; }
+  .pill2 { border: 1.8px dashed #e07b8e; color: #ffd7de; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; margin-top: 10px; line-height: 1.4; }
+  .ex { background: #fff; border: 1.5px solid #c9c2cc; border-left: 6px solid; border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5; }
+  .ex .lt { font: 700 17px 'Noto Serif KR', serif; margin-bottom: 4px; }
+  .ex code { font-family: inherit; background: #f4f1f5; border-radius: 4px; padding: 0 4px; }
+  .rule { font-size: 12.5px; line-height: 1.4; color: var(--ink); text-align: center; background: #fff; padding: 0 4px; }
+  .rule small { display: block; font-size: 11px; font-weight: 700; color: var(--mute); letter-spacing: .05em; }
+  .prop { border: 1.8px dashed var(--c); background: #fdf1f3; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; line-height: 1.4; text-align: center; }
+  .prop small { display: block; font-size: 11px; font-weight: 700; color: var(--c); letter-spacing: .05em; }
+  .out { background: #f7f5f9; border: 1.5px solid #8f8796; border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5; }
+  .out .q { font-family: 'Noto Serif KR', serif; font-weight: 600; }
+  .out ol { padding-left: 20px; }
+  .chip { display: inline-block; border: 1.3px solid #9fb9b1; border-radius: 999px; padding: 1px 9px; margin: 2px 3px 2px 0; font-size: 13px; background: #fff; }
+  .later { color: var(--c); font-weight: 700; }
+  .band { background: #f3efe9; border: 1.5px solid #cbbfae; border-radius: 12px; padding: 14px 18px; font-size: 14.5px; line-height: 1.55; display: flex; gap: 18px; align-items: center; }
+  .band b { font: 700 18px 'Noto Serif KR', serif; white-space: nowrap; }
+  .legend { position: absolute; z-index: 2; display: flex; gap: 26px; font-size: 13px; color: var(--mute); align-items: center; }
+  .legend i { display: inline-block; width: 26px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<svg width="1600" height="1060"><defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d3742"/></marker>
+  <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a1f2d"/></marker>
+</defs><g id="g" fill="none"></g></svg>
+<div id="root"></div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const Q = 'var(--q)', K = 'var(--k)', Cc = 'var(--c)', M = 'var(--m)';
+const T = {
+  ko: {
+    cols: ['① 원 데이터 — 하나', '② 구조화', '③ 각 부품이 뽑은 것', '지금 규칙 / 제안 모델', '④ 작가에게 보이는 것'],
+    rawT: '데모 대본 「막차」', rawF: 'demo/makcha-demo.txt · 30줄 · 일반 텍스트',
+    lines: [
+      ['h', [K, Q, M], '1장 — 자정 무렵, 지하철 종착역 승강장'],
+      ['dir', [K], '(텅 빈 승강장. 벤치 하나. 수진이 캐리어를 끌고 들어온다.)'],
+      ['', [Cc], '수진: 첫차는 몇 시예요?'],
+      ['', [Cc], '역무원: 다섯 시 삼십 분입니다.'],
+      ['gap', [], '⋯'],
+      ['', [Cc], '역무원: 두 분 다 나가셔야 합니다.'],
+      ['', [Cc], '역무원: 셔터 내리니까 빨리들 나가라.'],
+      ['gap', [], '⋯'],
+      ['h', [K, Q, Cc, M], '2장 — 새벽 네 시, 역 앞 편의점'],
+      ['dir', [K], '(수진과 경호가 컵라면을 사이에 두고 앉아 있다.)'],
+      ['', [Q, Cc], '수진: 나도. 라면 진짜 맛있다.'],
+      ['', [Q, Cc], '경호: 첫차가 다섯 시니까, 한 시간 남았어.'],
+      ['gap', [], '⋯'],
+      ['h', [Cc, M], '3장 — 밤 열한 시, 승강장'],
+    ],
+    rawFoot: '색 막대 = 그 줄을 읽는 부품.<br>오른쪽의 값은 모두 이 파일을 실제 코드에 넣어 얻은 출력이다.',
+    trunk: '<b>가져오기</b>줄 맨 앞 토큰과 구분자(:)의 빈도로 인물을 찾는다<span class="s">결과</span><span class="v">수진 8 · 역무원 5 · 경호 5</span><br>블록 25개<br>= 장 3 · 지문 4 · 대사 18',
+    trunkP: '2단계 제안: 애매한 줄만 LLM이 화자를 제안',
+    lanes: [
+      { c: Q, name: '질문', ex: '날씨·계절 말이 <b>없는</b> 장 3개<br>수진↔경호 주고받기, <b>관계·말투 미정</b>', rule: '빈칸 규칙 9종<br>지금 장면부터', prop: 'RAG + LLM 퓨샷<br>질문 문장 다듬기',
+        out: '<span class="q">커서가 2장에 있을 때 3개</span><ol><li>2장 역 앞 편의점 — 바깥 날씨와 계절은 어떤가요?</li><li>수진은 무엇을 원하나요?</li><li>수진과 경호는 어떤 사이인가요?</li></ol>' },
+      { c: K, name: '설정 카드', ex: '장 제목 → 장소<br>지문의 “~를”, “~ 하나” → 소품', rule: '정규식 후보<br>이름 일치로 연결', prop: 'LLM 구조화 추출<br>대사 속 사실까지',
+        out: '후보 6개 (누르면 카드)<br><span class="chip">지하철 종착역 승강장</span><span class="chip">벤치</span><span class="chip">캐리어</span><span class="chip">계단</span><span class="chip">역 앞 편의점</span><span class="chip">컵라면</span>' },
+      { c: Cc, name: '충돌 점검', ex: '말투: 역무원 합쇼체 5 · <b>반말 1</b><br>시각: “다섯 시 삼십 분” → <code>5:30</code>, “다섯 시” → <code>5:00</code><br>장면 시간: <code>4:00</code> → <code>23:00</code>', rule: '어미 규칙 · 놀람도<br>시각 정규화', prop: '말투 분류기<br>NLI 모순 판정',
+        out: '<b>바로</b> 2건<br>· 역무원 “빨리들 나가라” — 평소 합쇼체, 13% (3.0비트)<br>· 2장(새벽 네 시)보다 3장(밤 열한 시)이 앞섬<br><span class="later">작가가 답한 뒤</span> 2건 더<br>· 수진→경호: 설정은 존댓말인데 2장 반말 3문장<br>· ‘첫차’: 1장 5:30 / 2장 5:00' },
+      { c: M, name: '연결 지도', ex: '노드 7 = 장면 3 · 인물 3 · 카드 1(첫차)<br>선 11 = 대사 · 언급 · 주고받기', rule: '이름 일치<br>힘 기반 배치', prop: '별칭 · 상호참조<br>해소',
+        out: '장면 축(1장→2장→3장) 위로 인물,<br>아래로 카드가 끌려간 지도.<br>역무원은 1장에만 이어져 있다.' },
+    ],
+    bandB: '작가의 선택이 다시 데이터가 된다',
+    band: '질문 “수진은 경호에게 어떤 말투를 쓰나요?”에 <b style="font:inherit;font-weight:700">존댓말</b>로 답하고 <b style="font:inherit;font-weight:700">‘첫차’ 카드</b>를 만들면 → 설정 노트에 저장 → 충돌 점검이 2건을 더 찾는다. 대본은 작가만 고친다.',
+    leg: ['지금 · 구현한 규칙', '제안 · AI 모델 (구현 안 함)', '굵은 선 = 작가의 선택이 돌아오는 길'],
+  },
+  en: {
+    cols: ['① Raw data — one file', '② Structuring', '③ What each component extracts', 'rule / model', '④ What the writer sees'],
+    rawT: 'Demo script “The Last Train”', rawF: 'demo/makcha-demo.txt · 30 lines · plain text (Korean)',
+    lines: [
+      ['h', [K, Q, M], 'Scene 1 — around midnight, terminal platform'],
+      ['dir', [K], '(An empty platform. A bench. Sujin drags in a suitcase.)'],
+      ['', [Cc], 'SUJIN: What time is the first train?'],
+      ['', [Cc], 'CLERK: Half past five. (formal)'],
+      ['gap', [], '⋯'],
+      ['', [Cc], 'CLERK: You both need to leave. (formal)'],
+      ['', [Cc], 'CLERK: Shutters down, get out, quick. (plain)'],
+      ['gap', [], '⋯'],
+      ['h', [K, Q, Cc, M], 'Scene 2 — 4 a.m., store outside the station'],
+      ['dir', [K], '(Sujin and Gyeongho sit with cup noodles between them.)'],
+      ['', [Q, Cc], 'SUJIN: Me too. These noodles are so good. (plain)'],
+      ['', [Q, Cc], 'GYEONGHO: First train’s at five, so an hour left.'],
+      ['gap', [], '⋯'],
+      ['h', [Cc, M], 'Scene 3 — 11 p.m., platform'],
+    ],
+    rawFoot: 'Color bars = the components that read the line. Lines are translated; the speech level of the Korean original is noted in parentheses. Every value on the right is real output of the code on this file.',
+    trunk: '<b>Import</b>finds characters from the frequency of line-initial tokens and separators (:)<span class="s">RESULT</span><span class="v">Sujin 8 · Clerk 5 · Gyeongho 5</span><br>25 blocks<br>= 3 scenes · 4 directions · 18 lines',
+    trunkP: 'Stage 2 proposal: LLM suggests speakers for ambiguous lines only',
+    lanes: [
+      { c: Q, name: 'Questions', ex: '3 scenes with <b>no</b> weather or season word<br>Sujin ↔ Gyeongho exchange, <b>relation and speech level unset</b>', rule: '9 gap rules<br>current scene first', prop: 'RAG + few-shot LLM<br>phrases the question',
+        out: '<span class="q">3 questions, caret in Scene 2</span><ol><li>Scene 2, the store — what is the weather and season outside?</li><li>What does Sujin want?</li><li>What are Sujin and Gyeongho to each other?</li></ol>' },
+      { c: K, name: 'Setting cards', ex: 'scene title → place<br>object marker “-reul”, “a bench” in directions → prop', rule: 'regex candidates<br>name matching', prop: 'LLM structured<br>extraction, incl. lines',
+        out: '6 candidates (click → card)<br><span class="chip">terminal platform</span><span class="chip">bench</span><span class="chip">suitcase</span><span class="chip">stairs</span><span class="chip">station store</span><span class="chip">cup noodles</span>' },
+      { c: Cc, name: 'Conflict check', ex: 'speech: clerk formal 5 · <b>plain 1</b><br>clock: “half past five” → <code>5:30</code>, “five” → <code>5:00</code><br>scene time: <code>4:00</code> → <code>23:00</code>', rule: 'ending rules · surprisal<br>clock normalization', prop: 'speech classifier<br>NLI contradiction',
+        out: '<b>Immediately</b> 2<br>· clerk “get out, quick” — usually formal, 13% (3.0 bits)<br>· Scene 3 (11 p.m.) runs before Scene 2 (4 a.m.)<br><span class="later">After the writer answers</span> 2 more<br>· Sujin→Gyeongho: set to honorific, 3 plain sentences in Scene 2<br>· “first train”: Scene 1 5:30 / Scene 2 5:00' },
+      { c: M, name: 'Connection map', ex: '7 nodes = 3 scenes · 3 characters · 1 card (first train)<br>11 edges = lines · mentions · exchanges', rule: 'name matching<br>force layout', prop: 'alias &<br>coreference',
+        out: 'Characters pulled above and cards below<br>the scene axis (1 → 2 → 3).<br>The clerk links only to Scene 1.' },
+    ],
+    bandB: 'The writer’s choices become data again',
+    band: 'Answering “What speech level does Sujin use with Gyeongho?” with <b style="font:inherit;font-weight:700">honorific</b> and creating a <b style="font:inherit;font-weight:700">“first train” card</b> → stored in the setting notes → the conflict check finds 2 more. Only the writer edits the script.',
+    leg: ['now · implemented rule', 'proposed · AI model (not built)', 'bold line = the writer’s choices coming back'],
+  },
+}[lang];
+
+const root = document.getElementById('root');
+const add = (cls, x, y, w, html, h) => { const d = document.createElement('div'); d.className = 'd ' + cls; Object.assign(d.style, { left: x + 'px', top: y + 'px' }); if (w) d.style.width = w + 'px'; if (h) d.style.height = h + 'px'; d.innerHTML = html; root.appendChild(d); return d; };
+
+const X = { raw: [20, 360], trunk: [404, 196], ex: [640, 320], mid: [976, 150], out: [1142, 420] };
+const LH = [150, 150, 196, 140], GAP = 18;
+const LY = []; LH.reduce((y, h) => (LY.push(y), y + h + GAP), 70);
+const lanesEnd = LY[3] + LH[3];
+const colx = [X.raw, X.trunk, X.ex, X.mid, X.out];
+T.cols.forEach((t, i) => { const d = add('colh', colx[i][0], 34, colx[i][1], t); d.className = 'colh'; if (i === 3) d.style.textAlign = 'center'; });
+
+add('raw', X.raw[0], LY[0], X.raw[1],
+  `<div class="t">${T.rawT}</div><div class="f">${T.rawF}</div>` +
+  T.lines.map(([k, mk, t]) => k === 'gap' ? `<div class="ln gap">${t}</div>` : `<div class="ln ${k}"><div class="mk">${mk.map((c) => `<i style="background:${c}"></i>`).join('')}</div><div>${t}</div></div>`).join('') +
+  `<div class="foot">${T.rawFoot}</div>`);
+
+const trunkH = 330, trunkY = (LY[0] + lanesEnd) / 2 - trunkH / 2;
+add('trunk', X.trunk[0], trunkY, X.trunk[1], T.trunk + `<div class="pill2">${T.trunkP}</div>`, trunkH);
+
+T.lanes.forEach((l, i) => {
+  const y = LY[i], h = LH[i];
+  const ex = add('ex', X.ex[0], y, X.ex[1], `<div class="lt" style="color:${l.c}">${l.name}</div>${l.ex}`, h);
+  ex.style.borderLeftColor = l.c;
+  add('rule', X.mid[0], y + 8, X.mid[1], `<small>${lang === 'ko' ? '지금' : 'NOW'}</small>${l.rule}`);
+  add('prop', X.mid[0] + 6, y + 80, X.mid[1] - 12, `<small>${lang === 'ko' ? '제안' : 'PROPOSED'}</small>${l.prop}`);
+  add('out', X.out[0], y, X.out[1], l.out, h);
+});
+const bandY = lanesEnd + 30, bandH = 86, outR = X.out[0] + X.out[1];
+add('band', X.ex[0], bandY, outR - X.ex[0], `<b>${T.bandB}</b><span>${T.band}</span>`, bandH);
+const lg = add('legend', X.ex[0], bandY + bandH + 24, 960, '');
+lg.className = 'legend';
+lg.innerHTML = `<span><i style="border:1.5px solid #3d3742;background:#fff"></i>${T.leg[0]}</span><span><i style="border:1.8px dashed #c8243f;background:#fdf1f3"></i>${T.leg[1]}</span><span><i style="height:0;border-top:4px solid #2a1f2d;border-radius:0"></i>${T.leg[2]}</span>`;
+document.body.style.height = (bandY + bandH + 64) + 'px';
+
+// 화살표
+const g = document.getElementById('g');
+const P = (d, w = 2, m = 'a', c = '#3d3742') => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); e.setAttribute('stroke', c); e.setAttribute('stroke-width', w); if (m) e.setAttribute('marker-end', `url(#${m})`); g.appendChild(e); };
+const rawR = X.raw[0] + X.raw[1], tY = trunkY + trunkH / 2, tR = X.trunk[0] + X.trunk[1];
+P(`M${rawR + 2} ${tY} H${X.trunk[0] - 4}`, 2.5);
+LY.forEach((y, i) => {
+  const m = y + LH[i] / 2;
+  P(`M${tR + 2} ${tY} C${tR + 22} ${tY}, ${X.ex[0] - 26} ${m}, ${X.ex[0] - 4} ${m}`, 2.2);
+  P(`M${X.ex[0] + X.ex[1] + 2} ${y + 66} H${X.out[0] - 4}`, 2);
+});
+// 충돌 출력 → 작가의 선택 띠 → 가져온 데이터(설정 노트)로 돌아감
+const cY = LY[2] + LH[2] / 2, bM = bandY + bandH / 2;
+P(`M${outR} ${cY} H${outR + 22} V${bM} H${outR + 4}`, 3.5, 'ap', '#2a1f2d');
+P(`M${X.ex[0]} ${bM} H${X.trunk[0] + X.trunk[1] / 2} V${trunkY + trunkH + 4}`, 3.5, 'ap', '#2a1f2d');
+</script>
+</body>
+</html>

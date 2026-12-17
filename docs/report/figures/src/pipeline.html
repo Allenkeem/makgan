@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan pipeline figure</title>
+<!-- 보고서 그림: 막간의 작가 중심 파이프라인. ?lang=ko | en 으로 언어를 고른다. render.mjs 가 PNG로 찍는다. -->
+<style>
+  :root {
+    --ink: #1f1a24; --mute: #6b6470; --line: #3d3742; --accent: #c8243f;
+    --plum: #2a1f2d; --paper: #ffffff; --mem: #f3efe9; --prop: #fdf1f3; --out: #f6f4f8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 1010px; background: var(--paper); color: var(--ink);
+         font-family: 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif; position: relative; overflow: hidden; }
+  .abs { position: absolute; }
+  svg { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .side, .note { z-index: 6; }
+  .box { position: absolute; border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .writer { background: var(--plum); color: #fff; text-align: center; border-radius: 14px; }
+  .writer b { font-family: 'Noto Serif KR', serif; font-size: 27px; font-weight: 700; letter-spacing: .02em; }
+  .writer span { font-size: 15px; opacity: .85; margin-top: 2px; }
+  .container { position: absolute; border: 1.5px solid #cfc8d3; border-radius: 16px; background: #fcfbfd; }
+  .ctitle { position: absolute; font-size: 15px; color: var(--mute); font-weight: 500; background: #fcfbfd; padding: 0 8px; }
+  .colh { position: absolute; font-size: 14px; font-weight: 700; color: var(--mute); letter-spacing: .03em; text-align: center; }
+  .label { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center;
+           font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 19px; line-height: 1.25; }
+  .in   { background: #fff; border: 1.5px solid #b9b2bd; font-size: 15px; line-height: 1.45; color: #3a3440; }
+  .s1   { background: #fff; border: 2px solid var(--line); font-size: 15px; line-height: 1.45; }
+  .s2   { background: var(--prop); border: 2px dashed var(--accent); font-size: 15px; line-height: 1.45; }
+  .outb { background: var(--out); border: 1.5px solid #8f8796; font-size: 15px; line-height: 1.45; font-weight: 500; }
+  .box small { display: block; font-size: 12.5px; color: var(--mute); font-weight: 500; letter-spacing: .02em; margin-bottom: 2px; }
+  .s2 small { color: var(--accent); }
+  .mem { position: absolute; background: var(--mem); border: 1.5px solid #cbbfae; border-radius: 14px; }
+  .memt { position: absolute; font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: 19px; }
+  .memsub { position: absolute; font-size: 13.5px; color: var(--mute); }
+  .chip { position: absolute; background: #fff; border: 1.5px solid #cbbfae; border-radius: 10px; padding: 9px 14px; font-size: 15px; line-height: 1.4; }
+  .chip b { display: block; font-size: 16px; }
+  .side { position: absolute; background: #fff; border: 2px solid var(--plum); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
+  .side b { display: block; font-size: 15.5px; margin-bottom: 4px; }
+  .side ul { padding-left: 18px; }
+  .note { position: absolute; font-size: 14px; color: var(--ink); font-weight: 500; background: var(--paper); padding: 0 6px; line-height: 1.35; }
+  .legend { position: absolute; display: flex; gap: 30px; align-items: center; font-size: 14px; color: var(--mute); }
+  .legend i { display: inline-block; width: 34px; height: 18px; border-radius: 4px; vertical-align: middle; margin-right: 8px; }
+</style>
+</head>
+<body>
+<svg width="1600" height="1010" viewBox="0 0 1600 1010">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d3742"/></marker>
+    <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a1f2d"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8243f"/></marker>
+  </defs>
+  <g id="arrows" fill="none" stroke-linejoin="round"></g>
+</svg>
+<div id="root"></div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const T = {
+  ko: {
+    writer: ['작가', '판단하고 결정하는 사람'],
+    request: '요청할 때만 실행<br>(질문 받기 · 점검)',
+    show: '근거 링크와 함께 보여 줌',
+    container: '막간의 부품 — 각 부품은 공유 기억을 읽고, 대사를 쓰지 않는다',
+    cols: ['원 데이터', '1단계 · 구현 (규칙·통계)', '2단계 · 제안 (AI 모델)', '출력'],
+    tag1: '1단계', tag2: '2단계 제안',
+    rows: [
+      ['질문', '대본 블록,<br>카드에서 비어 있는 항목', '빈칸 규칙 9종<br>(날씨·원하는 것·관계·말투…)<br>지금 장면부터 3개', '임베딩 검색(RAG)<br>+ LLM 퓨샷 프롬프트<br>→ 장면에 맞는 질문 문장', '질문 3개<br>+ 근거 블록'],
+      ['설정<br>카드', '장 제목, 지문, 대사', '정규식 후보(장소·소품)<br>이름 일치로 자동 연결', 'LLM 구조화 추출<br>(대상 · 항목 · 값 · 근거)', '카드 후보<br>→ 작가가 수락'],
+      ['충돌<br>점검', '카드의 사실,<br>대사 문장', '어미 규칙 + 놀람도·KL<br>시각 정규화 · 시간 순서', '말투 분류기<br>(KLUE-RoBERTa 미세조정)<br>NLI 모순 판정', '충돌 4종<br>+ 근거 블록'],
+      ['연결<br>지도', '인물 · 장면 · 카드<br>언급과 주고받은 횟수', '이름 일치<br>+ 힘 기반 배치', '별칭 · 상호참조 해소<br>("그 남자" → 경호)', '장면 축 위의<br>연결 지도'],
+    ],
+    read: '읽기',
+    memT: '공유 기억', memS: '이 브라우저에만 저장 · 서버로 보내지 않음',
+    chips: [['대본 블록', '막 · 장 · 지문 · 대사(인물 ID)'], ['설정 노트', '카드 · 사실(항목: 값) · 별칭'], ['피드백 기록', '질문 응답 · 의도한 변화']],
+    sideT: '작가의 선택',
+    side: ['답하기 → 사실로 저장', '카드 후보 수락', '"의도한 변화예요"', '나중에 · 필요 없어요'],
+    sideF: '확인받은 것만 기록되고,<br>다음 모델의 학습 데이터가 된다',
+    leg: ['1단계 · 구현하고 측정함', '2단계 · 제안 (구현 안 함)', '굵은 흐름 = 사람이 고리 안에 있는 순환'],
+  },
+  en: {
+    writer: ['Writer', 'decides; the only one who edits the script'],
+    request: 'runs only on request<br>(Ask me · Check)',
+    show: 'shown with evidence links',
+    container: 'Makgan components — each reads the shared memory; none writes dialogue',
+    cols: ['Raw data', 'Stage 1 · implemented (rules, statistics)', 'Stage 2 · proposed (AI model)', 'Output'],
+    tag1: 'Stage 1', tag2: 'Stage 2 proposal',
+    rows: [
+      ['Questions', 'Script blocks,<br>empty fields in cards', '9 gap rules<br>(weather, goal, relation, speech…)<br>3 per request, current scene first', 'Embedding retrieval (RAG)<br>+ few-shot LLM prompt<br>→ scene-specific wording', '3 questions<br>+ evidence blocks'],
+      ['Setting<br>cards', 'Scene titles,<br>stage directions, lines', 'Regex candidates (places, props)<br>name matching for links', 'LLM structured extraction<br>(entity · key · value · evidence)', 'Card candidates<br>→ writer accepts'],
+      ['Conflict<br>check', 'Facts in cards,<br>dialogue sentences', 'Ending rules + surprisal, KL<br>clock normalization, timeline', 'Speech-level classifier<br>(fine-tuned KLUE-RoBERTa)<br>NLI contradiction', '4 conflict types<br>+ evidence blocks'],
+      ['Connection<br>map', 'Mentions and exchanges of<br>characters, scenes, cards', 'Name matching<br>+ force-directed layout', 'Alias & coreference resolution<br>("that man" → Gyeongho)', 'Map on the<br>scene axis'],
+    ],
+    read: 'read',
+    memT: 'Shared memory', memS: 'stored in this browser only · never sent to a server',
+    chips: [['Script blocks', 'act · scene · direction · line (character ID)'], ['Setting notes', 'cards · facts (key: value) · aliases'], ['Feedback log', 'question responses · intended changes']],
+    sideT: "Writer's choices",
+    side: ['Answer → fact', 'Accept a candidate', '"Intended change"', 'Later · Not needed'],
+    sideF: 'Only confirmed items are stored; they become training data for the next models.',
+    leg: ['Stage 1 · implemented and measured', 'Stage 2 · proposed (not built)', 'bold path = human-in-the-loop cycle'],
+  },
+}[lang];
+
+const root = document.getElementById('root');
+const add = (cls, x, y, w, h, html) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w ? w + 'px' : '', height: h ? h + 'px' : '' }); d.innerHTML = html; root.appendChild(d); return d; };
+
+// 레이아웃 좌표
+const C = { label: [30, 112], input: [160, 250], s1: [450, 290], s2: [780, 290], out: [1110, 200] };
+const rowY = [196, 338, 480, 622], rowH = 118;
+const W = { x: 560, y: 26, w: 360, h: 86 };          // 작가
+const K = { x: 18, y: 142, w: 1340, h: 616 };         // 부품 상자
+const M = { x: 160, y: 812, w: 1150, h: 128 };        // 공유 기억
+
+add('writer box', W.x, W.y, W.w, W.h, `<b>${T.writer[0]}</b><span>${T.writer[1]}</span>`);
+add('container', K.x, K.y, K.w, K.h, '');
+add('ctitle', 40, K.y - 11, 0, 0, T.container).style.width = '';
+const cx = [C.input, C.s1, C.s2, C.out];
+cx.forEach(([x, w], i) => add('colh', x, 164, w, 0, T.cols[i]));
+T.rows.forEach((r, i) => {
+  const y = rowY[i];
+  add('label', C.label[0], y, C.label[1], rowH, r[0]);
+  add('box in', C.input[0], y, C.input[1], rowH, r[1]);
+  add('box s1', C.s1[0], y, C.s1[1], rowH, `<small>${T.tag1}</small>${r[2]}`);
+  add('box s2', C.s2[0], y, C.s2[1], rowH, `<small>${T.tag2}</small>${r[3]}`);
+  add('box outb', C.out[0], y, C.out[1], rowH, r[4]);
+});
+add('mem', M.x, M.y, M.w, M.h, '');
+add('memt', M.x + 22, M.y + 14, 0, 0, T.memT).style.width = '';
+add('memsub', M.x + 22, M.y + 46, 300, 0, T.memS);
+const chipX = [M.x + 340, M.x + 610, M.x + 880];
+T.chips.forEach((c, i) => add('chip', chipX[i], M.y + 22, 250, 84, `<b>${c[0]}</b>${c[1]}`));
+const S = { x: 1374, y: 360, w: 214, h: 0 };
+add('side', S.x, S.y, S.w, 0, `<b>${T.sideT}</b><ul>${T.side.map((s) => `<li>${s}</li>`).join('')}</ul><div style="margin-top:8px;font-size:13.5px;color:#6b6470">${T.sideF}</div>`);
+add('note', 690, 117, 0, 0, T.request).style.width = '';
+add('note', 1100, 40, 0, 0, T.show).style.width = '';
+add('note', 296, 772, 0, 0, T.read).style.width = '';
+const lg = add('legend', 160, 962, 1300, 0, '');
+lg.innerHTML = `<span><i style="border:2px solid #3d3742;background:#fff"></i>${T.leg[0]}</span>
+  <span><i style="border:2px dashed #c8243f;background:#fdf1f3"></i>${T.leg[1]}</span>
+  <span><i style="height:0;border-top:4px solid #2a1f2d;border-radius:0"></i>${T.leg[2]}</span>`;
+
+// 화살표
+const g = document.getElementById('arrows');
+const path = (d, stroke, width, marker, dash) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); if (marker) p.setAttribute('marker-end', `url(#${marker})`); if (dash) p.setAttribute('stroke-dasharray', dash); g.appendChild(p); };
+rowY.forEach((y) => {
+  const m = y + rowH / 2;
+  path(`M${C.input[0] + C.input[1]} ${m} H${C.s1[0] - 4}`, '#3d3742', 2, 'ah');
+  path(`M${C.s1[0] + C.s1[1]} ${m} H${C.s2[0] - 4}`, '#c8243f', 2, 'ahr', '7 5');
+  path(`M${C.s2[0] + C.s2[1]} ${m} H${C.out[0] - 4}`, '#3d3742', 2, 'ah');
+});
+// 작가 → 부품(요청)
+path(`M${W.x + 120} ${W.y + W.h} V${K.y - 4}`, '#2a1f2d', 4, 'ahp');
+// 출력 → 작가(보여 줌)
+path(`M${C.out[0] + C.out[1]} ${rowY[3] + rowH / 2} H1335 V${W.y + 30} H${W.x + W.w + 4}`, '#2a1f2d', 4, 'ahp');
+rowY.slice(0, 3).forEach((y) => path(`M${C.out[0] + C.out[1]} ${y + rowH / 2} H1335`, '#2a1f2d', 4));
+// 작가 → 공유 기억(작가의 선택)
+path(`M${W.x + W.w} ${W.y + 66} H1486 V${M.y + M.h / 2} H${M.x + M.w + 4}`, '#2a1f2d', 4, 'ahp');
+// 공유 기억 → 부품(읽기)
+path(`M285 ${M.y} V${K.y + K.h + 4}`, '#3d3742', 2.5, 'ah');
+</script>
+</body>
+</html>
