@@ -6,29 +6,30 @@ const fs = require('fs');
 const D = require(process.env.DOCX_LIB || 'docx');
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle,
-  AlignmentType, HeadingLevel, LevelFormat, ShadingType, Footer, PageNumber, TableOfContents, PageBreak,
+  AlignmentType, HeadingLevel, LevelFormat, ShadingType, Footer, PageNumber, TableOfContents, PageBreak, TableLayoutType,
 } = D;
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const R = (...p) => path.join(ROOT, ...p);
 const OUT = R('docs', 'report', 'makgan-report.docx');
 
-const FONT = { ascii: 'Calibri', hAnsi: 'Calibri', eastAsia: 'Malgun Gothic', cs: 'Calibri' };
-const MONO = { ascii: 'Consolas', hAnsi: 'Consolas', eastAsia: 'Malgun Gothic' };
+const FONT = { ascii: 'Calibri', hAnsi: 'Calibri', eastAsia: 'Pretendard', cs: 'Calibri' };
+const MONO = { ascii: 'Consolas', hAnsi: 'Consolas', eastAsia: 'Pretendard' };
 const INK = '231C27', PLUM = '2A1F2D', MUTE = '6F6873', ACCENT = 'B8213A';
 const W = 9026; // A4 width 11906 − 2 × 1440 margins (DXA)
 
 // ── inline markup: **bold**, *italic*, `code` ──
 function runs(text, base = {}) {
+  base = { font: FONT, ...base }; // explicit per-run font: Word ignores the document-default East Asian font
   const out = [];
   const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), ...base }));
     const t = m[0];
-    if (t.startsWith('**')) out.push(new TextRun({ text: t.slice(2, -2), bold: true, ...base }));
-    else if (t.startsWith('`')) out.push(new TextRun({ text: t.slice(1, -1), font: MONO, size: (base.size || 21) - 2, ...base, font: MONO }));
-    else out.push(new TextRun({ text: t.slice(1, -1), italics: true, ...base }));
+    if (t.startsWith('**')) out.push(new TextRun({ ...base, text: t.slice(2, -2), bold: true }));
+    else if (t.startsWith('`')) out.push(new TextRun({ text: t.slice(1, -1).replace(/([,\[{])/g, '$1\u200B'), font: MONO, size: (base.size || 22) - 2, ...base, font: MONO }));
+    else out.push(new TextRun({ ...base, text: t.slice(1, -1), italics: true }));
     last = m.index + t.length;
   }
   if (last < text.length) out.push(new TextRun({ text: text.slice(last), ...base }));
@@ -40,19 +41,19 @@ const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [ne
 const H3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(t)] });
 const B = (t, level = 0) => new Paragraph({ numbering: { reference: 'bul', level }, children: runs(t), spacing: { after: 60, line: 264 } });
 const N = (t, ref = 'num') => new Paragraph({ numbering: { reference: ref, level: 0 }, children: runs(t), spacing: { after: 60, line: 264 } });
-const EQ = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80, after: 120 }, children: [new TextRun({ text: t, font: { ascii: 'Cambria Math', hAnsi: 'Cambria Math', eastAsia: 'Malgun Gothic' }, size: 22, italics: false })] });
+const EQ = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80, after: 120 }, children: [new TextRun({ text: t, font: { ascii: 'Cambria Math', hAnsi: 'Cambria Math', eastAsia: 'Pretendard' }, size: 23, italics: false })] });
 const CODE = (lines) => lines.map((l, i) => new Paragraph({
   shading: { type: ShadingType.CLEAR, fill: 'F4F1F5', color: 'auto' },
   spacing: { before: i === 0 ? 80 : 0, after: i === lines.length - 1 ? 140 : 0, line: 240 },
   indent: { left: 120, right: 120 },
-  children: [new TextRun({ text: l || ' ', font: MONO, size: 17, color: '3A3440' })],
+  children: [new TextRun({ text: l || ' ', font: MONO, size: 18, color: '3A3440' })],
 }));
 
 let figNo = 0, tabNo = 0;
 function caption(text, kind = 'Figure') {
   const n = kind === 'Figure' ? ++figNo : ++tabNo;
   return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 200 }, keepLines: true,
-    children: [new TextRun({ text: `${kind} ${n}. `, bold: true, size: 18, color: INK }), ...runs(text, { size: 18, color: MUTE })] });
+    children: [new TextRun({ text: `${kind} ${n}. `, bold: true, size: 19, color: INK }), ...runs(text, { size: 19, color: MUTE })] });
 }
 function img(file, widthPx) {
   const data = fs.readFileSync(file);
@@ -80,16 +81,26 @@ function table(head, rows, widths, opt = {}) {
     margins: { top: 50, bottom: 50, left: 90, right: 90 },
     borders: { top: thin, bottom: thin, left: thin, right: thin },
     children: String(c).split('\n').map((line) => new Paragraph({ spacing: { after: 0, line: 252 }, alignment: opt.align?.[i],
-      children: runs(line, { size: 18, bold: header || undefined }) })),
+      children: runs(line, { size: opt.size || 20, bold: header || undefined }) })),
   })) });
-  return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows: [mk(head, true), ...rows.map((r) => mk(r, false))] }),
-    ...(opt.caption ? [caption(opt.caption, 'Table')] : [new Paragraph({ spacing: { after: 120 }, children: [] })])];
+  return [new Table({ layout: TableLayoutType.FIXED, width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows: [mk(head, true), ...rows.map((r) => mk(r, false))] }),
+    ...(opt.caption ? [caption(opt.caption, 'Table')] : [new Paragraph({ spacing: { after: 40 }, children: [] })])];
 }
-const tableCaptionAbove = (t) => new Paragraph({ keepNext: true, spacing: { before: 120, after: 60 }, children: [new TextRun({ text: `Table ${++tabNo}. `, bold: true, size: 18 }), ...runs(t, { size: 18, color: MUTE })] });
+const tableCaptionAbove = (t) => new Paragraph({ keepNext: true, spacing: { before: 120, after: 60 }, children: [new TextRun({ text: `Table ${++tabNo}. `, bold: true, size: 19 }), ...runs(t, { size: 19, color: MUTE })] });
 function tbl(captionText, head, rows, widths, opt = {}) {
   return [tableCaptionAbove(captionText), ...table(head, rows, widths, opt)];
 }
 
+function spec(captionText, rows) {
+  const ws = [1450, W - 1450];
+  const r = (k, v) => new TableRow({ cantSplit: true, children: [
+    new TableCell({ width: { size: ws[0], type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: 'F6F1EA', color: 'auto' }, margins: { top: 50, bottom: 50, left: 90, right: 90 }, borders: { top: thin, bottom: thin, left: thin, right: thin },
+      children: [new Paragraph({ spacing: { after: 0, line: 252 }, children: runs(k, { size: 20, bold: true }) })] }),
+    new TableCell({ width: { size: ws[1], type: WidthType.DXA }, margins: { top: 50, bottom: 50, left: 90, right: 90 }, borders: { top: thin, bottom: thin, left: thin, right: thin },
+      children: [new Paragraph({ spacing: { after: 0, line: 252 }, children: runs(v, { size: 20 }) })] }),
+  ] });
+  return [tableCaptionAbove(captionText), new Table({ layout: TableLayoutType.FIXED, width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows: rows.map(([k, v]) => r(k, v)) }), new Paragraph({ spacing: { after: 40 }, children: [] })];
+}
 const FIG = (n) => R('docs', 'report', 'figures', 'crops', n + '.png');
 
 // ═════════════════════════ CONTENT ═════════════════════════
@@ -98,7 +109,7 @@ const add = (...xs) => xs.flat().forEach((x) => C.push(x));
 
 // Title block
 add(
-  new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 0, after: 80 }, children: [new TextRun({ text: 'Makgan', font: { ascii: 'Georgia', hAnsi: 'Georgia', eastAsia: 'Malgun Gothic' }, size: 52, bold: true, color: PLUM }), new TextRun({ text: '  막간', size: 36, color: MUTE })] }),
+  new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 0, after: 80 }, children: [new TextRun({ text: 'Makgan', font: { ascii: 'Georgia', hAnsi: 'Georgia', eastAsia: 'Pretendard' }, size: 52, bold: true, color: PLUM }), new TextRun({ text: '  막간', font: FONT, size: 36, color: MUTE })] }),
   new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: 'A block-based editor for Korean stage plays that helps the writer with setting notes, questions and conflict checks', size: 28, color: INK })] }),
   new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: 'Technical report · Data & AI (Fall 2026), Sogang University · Individual project', size: 19, color: MUTE })] }),
   new Paragraph({ spacing: { after: 240 }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'C9C2CC', space: 8 } }, children: [new TextRun({ text: 'Chanwoo Kim · December 17, 2026', size: 19, color: MUTE })] }),
@@ -106,19 +117,19 @@ add(
 
 // 1 Abstract
 add(H1('1. Abstract'));
-add(P('Writing a play in a word processor breaks the alignment between character names and dialogue, forces the writer to retype each name for every line, and gives no help when the writer is stuck on something not yet decided or when a time or a speech level set early in the play is contradicted later. **Makgan** is a web editor in which a play is written as *speaker + dialogue* blocks. Writing in blocks removes the formatting work and, as a side effect, turns the script into structured data. On that data Makgan offers **setting notes**: it asks the writer about what has not been decided yet, keeps the setting in cards and a connection map, and shows where the setting contradicts itself, always with the evidence lines. The AI never writes dialogue. The goal of this MVP is to show, in working form, what the product looks like once AI models are in place: what it takes from the writer and what it returns, with evidence. The places where models go are filled today by rules and statistics with the same inputs and outputs, and for each feature we propose the model that would take that place. The software passes 149 unit, differential and UI tests and 21 checks in a real Chrome browser. On an external script, a Korean performance translation of Chekhov’s *The Seagull*, the rule-based speech-level classifier reaches 96.6% precision and 85.7% coverage against LLM labels, but agrees with human labels only at κ = 0.57; this gap and the failure types motivate the proposed stage-2 models.'));
+add(P('Writing a play in a word processor breaks the alignment of names and dialogue, makes the writer retype each name, and gives no help when the writer is stuck on something undecided or when a time or speech level set early is contradicted later. **Makgan** is a web editor in which a play is written as *speaker + dialogue* blocks, which removes the formatting work and turns the script into structured data. On that data Makgan offers **setting notes**: it asks about what has not been decided, keeps the setting in cards and a connection map, and shows where the setting contradicts itself, always with the evidence lines; the AI never writes dialogue. The MVP shows, in working form, what the product looks like once AI models are in place: rules and statistics with the same inputs and outputs fill the places where models go, and a model is proposed for each. It passes 149 tests and 21 checks in Chrome. On an unseen script, a Korean translation of Chekhov’s *The Seagull*, every feature runs end to end: 81% of card candidates are real props or places, but a large cast produces many questions and wrong candidates can lead to false conflict reports; the speech-level rules reach 96.6% precision but miss a quarter of plain speech. The proposed models are meant to address these limits.'));
 
 // 2 Problem
 add(H1('2. Problem Definition'));
 add(H2('2.1 Six pain points'));
-add(P('The difficulties of writing a play fall into two groups: the **hand** gets stuck on formatting, and the **head** gets stuck on the story.'));
+add(P('The difficulties of writing a play fall into two groups: **formatting** problems (P1–P4) and **content** problems (P5–P6).'));
 add(tbl('The six pain points addressed by Makgan.', ['', 'Pain point', 'What writers do today'], [
-  ['Hand', 'P1. Splitting a paragraph per character breaks name–dialogue alignment', 'Fix hanging indents and tab stops by hand'],
-  ['Hand', 'P2. Character names are retyped for every line', '100 exchanges = 100 names; typos (“Sujin”/“Sujan”) slip in silently'],
-  ['Hand', 'P3. Length (one-act, mid-length, full-length) is hard to judge', 'Competitions count running time or manuscript sheets; word processors count characters'],
-  ['Hand', 'P4. Role sheets are hard to extract; old scripts cannot be structured', 'Copy each actor’s lines and cue lines by hand'],
-  ['Head', 'P5. The writer gets stuck', 'Often because something is still undecided: the weather of a scene, what a character wants, what two people are to each other'],
-  ['Head', 'P6. The setting contradicts itself', 'A first-train time in Scene 1 differs in Scene 3; two characters using honorifics switch to plain speech without reason. In a long script this is hard to keep in mind'],
+  ['Format', 'P1. Splitting a paragraph per character breaks name–dialogue alignment', 'Fix hanging indents and tab stops by hand'],
+  ['Format', 'P2. Character names are retyped for every line', '100 exchanges = 100 names; typos (“Sujin”/“Sujan”) slip in silently'],
+  ['Format', 'P3. Length (one-act, mid-length, full-length) is hard to judge', 'Competitions count running time or manuscript sheets; word processors count characters'],
+  ['Format', 'P4. Role sheets are hard to extract; old scripts cannot be structured', 'Copy each actor’s lines and cue lines by hand'],
+  ['Content', 'P5. The writer gets stuck', 'Often because something is still undecided: the weather of a scene, what a character wants, what two people are to each other'],
+  ['Content', 'P6. The setting contradicts itself', 'A first-train time in Scene 1 differs in Scene 3; two characters using honorifics switch to plain speech without reason. In a long script this is hard to keep in mind'],
 ], [1, 4, 5]));
 add(H2('2.2 Target users'));
 add(B('**Solo playwrights** (aspiring or amateur) writing original plays for competitions: fast drafting, clean format, length checks.'));
@@ -126,12 +137,29 @@ add(B('**University and amateur theatre members** adapting existing scripts and 
 add(B('**Playwriting students** who need to see act/scene structure and the balance of dialogue among characters.'));
 add(P('Film/TV screenwriters and real-time co-writing teams are out of scope.'));
 add(H2('2.3 Why existing screenwriting tools do not fit Korean plays'));
-add(P('We reviewed Final Draft, WriterDuet, Fade In, Arc Studio, Celtx, Fountain-based tools and the Google Docs add-on “시나리오의 거장”. Most are built around the Hollywood screenplay format — centered uppercase names, INT./EXT. sluglines, Courier — and treat stage plays as a secondary template. Korean plays are usually written in the **tab style** (name on the left, dialogue on the right) and their length is judged in **200-character manuscript sheets** (원고지) or running time.'));
+add(P('We reviewed Final Draft, WriterDuet, Fade In, Arc Studio, Celtx, Fountain-based tools and the Google Docs add-on “시나리오의 거장”. Most default to the Hollywood screenplay format — centered uppercase names, INT./EXT. sluglines, Courier — and treat stage plays as a secondary template. Korean plays are usually written in the **tab style** (name on the left, dialogue on the right) and their length is judged in **200-character manuscript sheets** (원고지) or running time.'));
+add(P('Figure 1 shows the same lines of “막차” in the three formats. Written tab-style in a word processor, wrapped lines break the alignment, and because the format is appearance rather than data, role sheets and length cannot be computed.'));
+add(figure(R('docs', 'report', 'figures', 'formats-en.png'), 'The same lines of “막차” (The Last Train) in three formats.', 560));
+add(P('Other tools keep the setting: card- or wiki-style setting and world-building notes (including linked-note tools such as Obsidian) collect it well, but separately from the script, so the writer links the two by hand; AI writing tools help a stuck writer by continuing the text. Table 2 compares these categories, and Figure 2 with Table 3 shows official screens of three such tools. Makgan aims to be a tool that **treats the script as data, links the setting notes to it automatically, and asks questions instead of writing when the writer is stuck**.'));
+add(tbl('Tool categories compared (● built in · ◐ partial, template or manual · ○ mostly absent). General tendencies of each category, not a complete account of any single product.', ['Category (examples)', 'Korean play format', 'Script as data', 'Setting kept separately', 'Setting linked to script automatically', 'When the writer is stuck'], [
+  ['Word processors (MS Word, Hangul, Google Docs)', '◐', '○', '○', '○', 'no help'],
+  ['Screenwriting tools (Final Draft, WriterDuet, Fade In, Celtx)', '◐', '●', '◐', '○', 'outline boards, index cards'],
+  ['Setting and world-building notes (card or wiki notes, Obsidian)', '○', '○', '●', '◐', 'the writer organizes by hand'],
+  ['AI writing tools (generate prose or dialogue)', '○', '○', '◐', '◐', 'the AI continues the text'],
+  ['**Makgan**', '●', '●', '●', '●', 'the AI asks questions and shows conflicts'],
+], [3.2, 1.3, 1.2, 1.4, 1.6, 2.3], { align: [undefined, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER, undefined] }));
+add(figure(R('docs', 'report', 'figures', 'competitors-en.png'), 'Official screens of existing tools. Images © each company, from finaldraft.com, obsidian.md/help and docs.sudowrite.com (accessed 2026-12-17), shown for comparison only.', 400));
+add(tbl('What the screens in Figure 2 show, and how Makgan differs.', ['Tool · screen', 'What it shows', 'How Makgan differs'], [
+  ['Final Draft · editor', 'Hollywood screenplay format (centered names, INT./EXT.) with an act outline bar', 'The script is structured, but the default format is Hollywood-style; Korean tab style and manuscript-sheet length are not the default'],
+  ['Final Draft · Beat Board', 'Scene and beat cards arranged by act', 'Cards plan the structure; settings on them (times, speech levels) are not checked against the dialogue'],
+  ['Obsidian · graph view', 'Notes as dots, links as lines — the idea behind Makgan’s connection map', 'Notes and links are made by hand and are not tied to lines in a script'],
+  ['Sudowrite · Story Bible', 'Genre, style, characters and worldbuilding kept next to AI writing actions', 'The setting is material for the AI to write; in Makgan it is material for questions and checks'],
+], [2.2, 3.6, 4.2]));
 
 // 3 Approach
 add(H1('3. Approach'));
 add(H2('3.1 A structured script is data'));
-add(P('Makgan starts from one idea. If the script is stored as a list of blocks rather than paragraphs, every layout on screen (word view, book view, per-character view) is just a rendering of that data — and the same data becomes input for analysis. “Does this scene mention the weather?”, “How often do these two people talk?”, “What speech level does this character usually use?” are hard to answer from paragraphs but easy to count from blocks. The structure built for the hand (P1–P4) becomes the material for the head (P5–P6).'));
+add(P('If the script is stored as a list of blocks rather than paragraphs, every layout on screen (word view, book view, per-character view) is just a rendering of that data — and the same data becomes input for analysis. “Does this scene mention the weather?”, “How often do these two people talk?”, “What speech level does this character usually use?” are hard to answer from paragraphs but easy to count from blocks. The structure built for the formatting problems (P1–P4) can also be used for the content problems (P5–P6).'));
 add(H2('3.2 Principle: the AI asks, organizes and shows — it never writes dialogue'));
 add(B('**No dialogue generation.** Only the writer edits the script.'));
 add(B('**On request only.** Questions appear when the writer presses “Ask me questions”; nothing interrupts writing.'));
@@ -140,7 +168,7 @@ add(B('**The writer decides.** Only what the writer chooses (an answer, an accep
 add(P('Because of these principles Makgan is not an agent that plans its own steps but a **human-in-the-loop workflow**.'));
 add(H2('3.3 The goal of the MVP: build the shape the models will fit into'));
 add(P('The goal of this MVP is to show, **in working form**, what the product looks like once AI models are in place. That shape has three parts: what goes in (script blocks, setting cards), what comes back to the writer (questions, card candidates, conflicts and a map, each with evidence blocks), and how the writer’s choices become data again. The four setting-note features implement this shape end to end.'));
-add(P('The places where models go are separated by component boundaries (e.g. `QuestionSource`). Today they are filled by **rules and statistics with the same inputs and outputs**. These rules are more than stand-ins: they are the **baseline** a model must beat (Section 6.3), the **default** that always works offline, and the collector of the writer’s choices as **training data**. Models enter where the rules fail first (the “proposed model” of each subsection in Section 5).'));
+add(P('The places where models go are separated by component boundaries (e.g. `QuestionSource`). Today they are filled by **rules and statistics with the same inputs and outputs**. These rules also serve as the **baseline** a model must beat (Section 6.3), the **default** that always works offline, and the collector of the writer’s choices as **training data**. Models enter where the rules fail first (the “proposed model” of each subsection in Section 5).'));
 add(P('We do not call an LLM API yet for practical reasons: the grader must be able to use every feature without an API key or a server, the writer’s unpublished manuscript should not leave the browser, and it should cost nothing (Lecture 7).'));
 add(P('Compared with the original proposal, the planned voice-consistency check (FR-AI-01) was implemented; instead of text-to-speech read-through (FR-AI-02) and scene summaries (FR-AI-04) we chose questions and conflict checks (FR-QS, FR-CF), which help the writer directly; and the manuscript-paper view was replaced by a book view.'));
 
@@ -162,92 +190,119 @@ add(tbl('Data model, stored as JSON in localStorage. Display text is never store
 ], [2, 4, 5]));
 add(H2('4.3 Block editor and four views'));
 add(figurePair(FIG('word-view'), FIG('book-view'), 'Word view (left) and book view (right) with the sample play “막차” (The Last Train).', ['Word view', 'Book view'], 205));
-add(B('**Word view (editing).** Each line is a two-column block (name, dialogue). On Enter, the next speaker is suggested by alternation: scanning back within the scene, the last speaker and the previous different speaker are found, so an A–B exchange proposes the other person and a monologue proposes the same one. Typing `name:` at the start of a line assigns (or registers) that character; Alt+1–9 assigns by number; Tab toggles line/direction. Enter, Tab and shortcuts are ignored while the Korean IME is composing.'));
-add(B('**Book view.** The script is laid out as an open two-page spread in the Korean *shin-guk* book format, turned with ← →, and printed one page per sheet to PDF. It has a title page, a new page per act, no scene heading stranded at the bottom of a page, and long lines continued on the next page at word boundaries. Pagination uses the **measured rendered height** of each block, not a character-count estimate, so pages never overflow when fonts change.'));
-add(B('**Per-character view.** Collects one character’s lines with the preceding cue lines, scene by scene, and copies a role sheet.'));
-add(B('**Setting notes.** Questions, conflict check, connection map and cards in one place (Section 5).'));
-add(P('The length panel shows character count, 200-character manuscript sheets computed from the actual layout, estimated running time (250 characters per minute, stage directions excluded) and a one-act/mid-length/full-length badge. The 90-minute full-length threshold follows major Korean playwriting competitions; 250 characters per minute and the 60-minute one-act limit are arbitrary defaults that the user can change.'));
+add(B('**Word view (editing).** Each line is a two-column block (name, dialogue). On Enter the next speaker is suggested by alternation (the other person in an exchange, the same one in a monologue); typing `name:` at the start of a line assigns or registers a character. Enter, Tab and shortcuts are ignored while the Korean IME is composing.'));
+add(B('**Book view.** The script as an open two-page spread in the Korean *shin-guk* book format, turned page by page and printed one page per sheet. Pagination uses the **measured rendered height** of each block, not a character-count estimate.'));
+add(B('**Per-character view** collects one character’s lines with their cue lines and copies a role sheet; the **setting notes** are described in Section 5.'));
+add(P('A length panel shows character count, 200-character manuscript sheets from the actual layout, running time and a one-act/full-length badge.'));
 add(H2('4.4 Implementation notes'));
-add(B('**Porting with differential tests.** The first prototype was a single HTML file. When porting it to TypeScript, behaviour was kept identical and verified by **differential tests**: the original functions are cut out of the prototype HTML and executed, and their results are compared with the TypeScript port on regression fixtures and 1,100 seeded random inputs (400 scripts, 700 import texts). To check that the tests actually catch differences, 19 core rules were deliberately mutated; the tests failed for all 19 (recorded 2026-12-04). The port also exposed a layout bug in the prototype (the manuscript was trapped in a 290 px column), first seen in a real browser and fixed.'));
-add(B('**Single-file build.** For graders without Node, JS, CSS and the .docx decoder are inlined into one 386 KB HTML file. Opened by double-click (file://) without internet, the sample play, book view, questions and .docx import all work; this is part of the real-browser checks.'));
-add(B('**Typography.** Script, book view and titles use a serif (Noto Serif KR); controls use Pretendard. Offline, only the controls fall back to a system font.'));
+add(B('**Import (structuring).** Pasted text, .txt (UTF-8, falling back to EUC-KR) and .docx become blocks. Speakers are detected with hand-crafted features (Lecture 1): occurrences of the line-initial token, *strong* separators such as colons and tabs, stop words (“조명” lighting, “암전” blackout, …) and trailing particles; acts, scenes and directions are matched by regular expressions. The writer confirms the detected characters before importing. The 30-line demo yields Sujin 8, Clerk 5, Gyeongho 5 and 25 blocks.'));
+add(B('**Differential tests.** The prototype’s original functions were run against the TypeScript port on fixtures and 1,100 seeded random inputs; mutating 19 core rules made the tests fail in all 19 cases (2026-12-04).'));
+add(B('**Single-file build.** JS, CSS and the .docx decoder are inlined into one 386 KB HTML file that works by double-click (file://) without internet, verified in Chrome.'));
 
 // 5 Setting notes
-add(H1('5. Setting Notes: One Script, Four Paths'));
-add(figure(R('docs', 'report', 'figures', 'fanout-en.png'), 'One file, the demo script `demo/makcha-demo.txt`, spreading through Makgan’s components. Every value shown is real output of the code on this file; lines are translated from Korean, with the original speech level in parentheses.', 610));
-add(P('Figure 2 follows **one file** — the 30-line plain-text demo script — through Makgan. Import structures the text into blocks; four components then read the same blocks from different angles. Each subsection below uses the same frame: **raw data → current processing (stage 1, implemented) → output → proposed model (stage 2, not built).**'));
+add(H1('5. Setting Notes'));
+add(P('The main feature of Makgan is the **setting notes**: the setting the writer would otherwise have to keep track of separately — the time and weather of each scene, places and props, what each character wants, how two people relate and speak to each other — **organized and linked to the script**. The writer and Makgan fill the notes together. Makgan asks about what is missing (questions), finds candidates in the script (cards), shows where notes and script disagree (conflict check) and draws the whole (connection map); the writer answers, chooses and edits.'));
+add(figure(R('docs', 'report', 'figures', 'fanout-en.png'), 'One file, the demo script `demo/makcha-demo.txt`, processed by the four features of the setting notes. Every value shown is real output of the code on this file; lines are translated from Korean, with the original speech level in parentheses.', 560));
+add(P('The four features **share the same cards**. An answer becomes a fact on a card, that fact becomes the reference for the conflict check, and the card becomes a node of the map. Figure 4 follows one file, the 30-line demo script `demo/makcha-demo.txt`, through this process with real outputs.'));
+add(P('Each subsection below first describes **what is implemented now** (rules and statistics) and then gives a **specification of the model** that would take its place. The output of every specification has the same shape as an existing type in the code (`Fact`, `Question`, `Conflict`), so swapping in a model changes neither the screens nor the storage. If a model is unavailable or fails, today’s rules are used, so every feature keeps working.'));
 
-add(H2('5.1 Structuring: speaker detection on import'));
-add(B('**Raw data.** Pasted text, .txt (UTF-8, falling back to EUC-KR) or .docx.'));
-add(B('**Current processing** — hand-crafted features (Lecture 1). For every line the leading token (1–8 characters) and its separator are extracted, and three counts are kept: occurrences, *strong* separators (colon, tab, parenthetical, or a name-only line followed by dialogue) and colon use. Stop words (“그리고”, “조명”, “암전”, …) and numbers are excluded. A token is accepted as a character if it ever used a colon, has ≥ 2 strong separators, has 1 strong separator with ≥ 2 occurrences (or ≥ 3 strong separators in the document), or occurs ≥ 2 times, is ≤ 5 characters long and does not end in a particle. Acts, scenes and directions are recognized by regular expressions (“N막”, “N장”, “S#N”, fully parenthesized lines, …).'));
-add(B('**Output.** Character chips with counts (click to exclude) and a live preview; nothing is imported before the writer confirms. The demo yields Sujin 8, Clerk 5, Gyeongho 5 and 25 blocks (3 scenes, 4 directions, 18 lines).'));
-add(B('**Proposed model.** Only when many lines remain unassigned, an LLM suggests speakers for those lines for the writer to review (FR-AI-03).'));
+add(H2('5.1 Setting cards'));
+add(P('**Now.** Cards are of five kinds (character, scene, place, prop, other) and hold a title, aliases, facts (“key: value”) and a memo. Character cards are tied to the script’s characters and scene cards to scene blocks. Every block that mentions a card’s title or alias is linked, grouped by scene (backlinks). Candidates are found by rules: the part of a scene title that is not a time becomes a place, and nouns before the Korean object marker or a counter in stage directions (“벤치 하나”, a bench) become props. The demo yields six: terminal platform, bench, suitcase, stairs, station store, cup noodles; a candidate becomes a card only when the writer clicks it. **Limit:** facts stated in dialogue (“Half past five.”) never reach a card unless the writer types them.'));
+add(spec('Proposed model — fact extraction.', [
+  ['Input', 'One scene’s blocks and the existing cards, e.g. `{"scene":"Scene 1 — around midnight, terminal platform", "blocks":[{"id":"b6","speaker":"Clerk","text":"Half past five."}, …], "cards":[{"id":"prop:first train","facts":[]}]}`'],
+  ['Model', '**Claude API** (`claude-opus-5-5`) with structured output, which answers only in the given JSON schema. Facts in dialogue require understanding sentences, every writer’s world is different so there is no training data in advance, and it runs only on request — so an LLM used without training fits'],
+  ['Prompt', '“Extract only facts stated in the script; do not guess; every fact needs an evidence block id” + two examples + the output schema'],
+  ['Output', '`[{"card":"first train","kind":"prop","key":"time","value":"5:30","evidence":["b6"],"confidence":0.9}]` → stored as the existing `Fact {key, value, from}` once accepted'],
+  ['On screen', '“Fact candidates” next to today’s card candidates; the evidence line links to the word view; nothing is stored until the writer accepts'],
+  ['Evaluation', 'Precision and recall against facts listed by a person, and the share of correct evidence ids'],
+]));
 
-add(H2('5.2 Questions: asking what has not been decided'));
-add(figure(FIG('notes-questions'), '“Ask me questions” in the setting notes: three questions for Scene 2, each with evidence links and an answer field.', 420));
-add(B('**Raw data.** Script blocks and the empty fields of setting cards.'));
-add(B('**Current processing.** Nine gap rules (Table 3).'));
+add(H2('5.2 Questions'));
+add(figure(FIG('notes-questions'), '“Ask me questions” with the caret in Scene 2: the first of three questions, with its evidence links and answer line.', 420));
+add(P('**Now.** Nine gap rules find what the cards and script are missing (Table 6). On request, distance is measured from the scene with the caret (0 for the same scene, *d* for *d* scenes earlier, 2*d* for *d* scenes later); the closest questions are taken first, ties by the rule order of Table 6, three of different kinds. *Answer* stores a fact on a card, *Later* hides it this time, *Not needed* never asks again. On the demo the rules make 17 questions; with the caret in Scene 2 the first three rows of Table 6 are shown. **Limit:** the wording is fixed and cannot use the scene’s context (a wet suitcase, why someone waits for the first train).'));
 add(tbl('The nine question rules. Examples are real outputs on the demo script.', ['Rule', 'Condition', 'Example question', 'Answer stored in'], [
   ['Weather', 'no weather/season word in the scene', 'Scene 2, the store outside the station — what is the weather and season outside?', 'scene card “weather”'],
   ['Goal', '≥ 3 lines, no “wants” fact', 'What does Sujin want? What stands in the way?', 'character card'],
-  ['Relation', 'two characters exchange ≥ 2 times, relation unset', 'What are Sujin and Gyeongho to each other? Did they just meet?', 'both character cards'],
-  ['Speech level', 'A answers B ≥ 2 times, speech level unset', 'What speech level does Sujin use with Gyeongho? (honorific / plain)', 'A’s card “speech:B”'],
-  ['Names', '≥ 3 exchanges, neither ever says the other’s name', 'Do they know each other’s names?', 'both character cards'],
-  ['One-off prop', 'a prop/place card appears in only one block', '“Suitcase” appears once in Scene 1. Will it return?', 'that card “purpose”'],
-  ['Time', 'no time word in the scene title or directions', 'What time is it in this scene?', 'scene card “time”'],
-  ['Exit', 'the character no longer appears before the last scene', 'The clerk does not appear after Scene 1. What happens to him?', 'character card “after”'],
+  ['Relation', '≥ 2 exchanges, relation unset', 'What are Sujin and Gyeongho to each other?', 'both character cards'],
+  ['Speech level', 'A answers B ≥ 2 times, unset', 'What speech level does Sujin use with Gyeongho?', 'A’s card “speech:B”'],
+  ['Names', '≥ 3 exchanges, names never said', 'Do they know each other’s names?', 'both character cards'],
+  ['One-off prop', 'a card appears in one block only', '“Suitcase” appears only once. Will it return?', 'that card “purpose”'],
+  ['Time', 'no time word in title or directions', 'What time is it in this scene?', 'scene card “time”'],
+  ['Exit', 'no longer appears before the last scene', 'The clerk does not appear after Scene 1. What happens to him?', 'character card “after”'],
   ['Gap', 'both neighbouring scenes have a time', 'What happened between Scene 1 (midnight) and Scene 2 (4 a.m.)?', 'later scene card'],
 ], [1.4, 3, 4.2, 2]));
-add(P('*Choosing three.* When the writer asks, distance is measured from the scene with the caret: 0 for the same scene, *d* for a scene *d* scenes earlier and 2*d* for one *d* scenes later, so the part already written is asked about first. Questions are sorted by distance and then by the rule order of Table 3, and three of different kinds are picked first. A question’s id is derived from its rule and target (e.g. `weather:<scene id>`), so a dismissed question stays dismissed.'));
-add(B('**Output.** Three questions with evidence links and an answer line. *Answer* stores a fact on the card, *Later* hides it this time, *Not needed* never asks again. On the demo the rules produce 17 questions; with the caret in Scene 2 the first three rows of Table 3 are shown.'));
-add(B('**Proposed model.** Keep the gaps found by the rules, and let an LLM phrase each question for the scene (Section 5.6). The Answer/Later/Not-needed log is preference data on usefulness — the role human feedback plays in InstructGPT (Lecture 4) — and can train a ranker for the questions. Today only counts are stored.'));
+add(spec('Proposed model — question generation (RAG + few-shot) and ranking.', [
+  ['Input', 'The gaps found by the rules (the existing `Question`: id, rule, cardId, key, evidence), the current scene’s blocks, retrieved cards and blocks'],
+  ['Pre-processing', 'Cards and blocks are embedded in advance (multilingual embedding model, in the browser); the 5 most similar to the current scene by cosine similarity are retrieved (RAG, Lecture 4)'],
+  ['Model', 'Retrieval: **`intfloat/multilingual-e5-small`** (multilingual sentence embeddings incl. Korean; browser ONNX build `Xenova/multilingual-e5-small`). Wording: **Claude API** (`claude-opus-5-5`). Ranking: a hand-written **logistic regression** (TypeScript, no library, about ten features)'],
+  ['Prompt', 'Section 5.5: system rules (“ask, do not write dialogue”, “do not invent facts outside the notes and script”) + three examples of good questions (few-shot, Lecture 4) + retrieved context + the gaps'],
+  ['Output', 'The same shape as the existing `Question`: id, cardId, key and evidence **stay as the rules set them, only the text is written by the LLM**, so “Not needed” and answer storage keep working unchanged'],
+  ['Ranking', 'Once Answer/Later/Not-needed records accumulate, a logistic regression on features such as rule type, scene distance and the character’s line count predicts the probability of an answer and orders the questions (human preference data as in InstructGPT, Lecture 4; feature-based classification, Lecture 1)'],
+  ['Evaluation', 'Alternate rule wording and LLM wording for the same gaps; compare answer and not-needed rates'],
+]));
 
-add(H2('5.3 Setting cards: pulling the setting out of the script'));
-add(B('**Raw data.** Scene titles, stage directions and dialogue.'));
-add(B('**Current processing.** The part of a scene title that is not a time expression becomes a place candidate (“지하철 종착역 승강장”, terminal platform). Nouns before the Korean object marker (-을/-를) and before counters (“벤치 하나”, a bench) in directions become prop candidates; non-counts such as “하나씩” (one by one) are filtered out. Names that are already characters or cards are skipped. Once a card exists, every block mentioning its title or an alias is linked, grouped by scene (backlinks).'));
-add(B('**Output.** Candidate chips — on the demo: terminal platform, bench, suitcase, stairs, station store, cup noodles. A chip becomes a card only when the writer clicks it, as in the import review step. Cards hold “key: value” facts and a memo.'));
-add(B('**Proposed model.** LLM structured extraction with a fixed JSON schema, including facts stated in dialogue: from “CLERK: Half past five.” it would extract (first train, time, 5:30, evidence block). Results are still shown as candidates that the writer must accept.'));
-
-add(H2('5.4 Conflict check: showing where the setting collides'));
-add(figure(FIG('notes-conflicts'), 'Conflict check on the demo script after the writer answered one question and created a “first train” card: four conflicts grouped by type, each with evidence links and an “intended change” button.', 420));
-add(B('**Raw data.** Facts on cards, dialogue sentences, times in scene titles.'));
-add(B('**Current processing.** Four checks (Table 4).'));
+add(H2('5.3 Conflict check'));
+add(figure(FIG('notes-conflicts'), 'Conflict check after the writer answered one question and created a “first train” card: the first two of four conflict groups, each with evidence links and an “intended change” button.', 420));
+add(P('**Now.** Four checks (Table 8). The deviation and timeline conflicts come from the script alone; the speech-setting and clock conflicts appear after the writer answers “honorific” and creates a “first train” card — the more the notes are filled, the more can be checked (the return loop at the bottom of Figure 4). Conflicts are grouped by type and can be hidden as an intended change; the script is never edited.'));
 add(tbl('The four conflict checks and their real outputs on the demo script.', ['Check', 'Method', 'Output on the demo'], [
-  ['Speech level set vs. actual', 'Compare a card’s “speech:B” fact with the classified level of sentences addressed to B', 'Sujin → Gyeongho: set to honorific, but 3 plain sentences in Scene 2'],
-  ['Deviation from usual speech', 'Surprisal below, with per-addressee distribution and back-off', 'Clerk “…get out, quick”: plain; usually formal, probability 13% (3.0 bits)'],
-  ['Different clock times for one item', 'Normalize time expressions in blocks that mention a card (or in the line answering “what time…?”) and compare', '“First train”: Scene 1 5:30 / Scene 2 5:00'],
-  ['Time running backwards', 'Within an act, map scene times onto a “stage day” starting at 06:00; skip if “the next day” etc. appears', 'Scene 3 (11 p.m.) comes before Scene 2 (4 a.m.)'],
+  ['Speech level set vs. actual', 'Compare a card’s “speech:B” with the classified level of sentences addressed to B', 'Sujin → Gyeongho: set to honorific, but 3 plain sentences in Scene 2'],
+  ['Deviation from usual speech', 'Surprisal below, per-addressee with back-off', 'Clerk “…get out, quick”: usually formal, probability 13% (3.0 bits)'],
+  ['Different times for one item', 'Normalize time expressions in blocks that mention a card (or the line answering “what time…?”)', '“First train”: Scene 1 5:30 / Scene 2 5:00'],
+  ['Time running backwards', 'Within an act, map scene times onto a stage day starting at 06:00; skip if “the next day” etc. appears', 'Scene 3 (11 p.m.) comes before Scene 2 (4 a.m.)'],
 ], [2.2, 4, 4]));
-add(P('The deviation and timeline conflicts appear from the script alone; the speech-setting and clock conflicts appear after the writer answers “honorific” and creates a “first train” card (the return loop at the bottom of Figure 2). The time parser understands expressions such as “다섯 시 삼십 분”, “새벽 5시 반”, “밤 열한 시” and “자정”, and does not treat durations (“세 시간 반”) or the word “clock” as times.'));
-add(H3('Speech-level classification and surprisal (FR-AI-01)'));
-add(P('Parenthetical directions and double-quoted quotations are removed, each line is split into sentences, and the sentence ending is mapped to one of three Korean speech levels:'));
-add(B('**Formal (합쇼체):** -ㅂ니다, -ㅂ니까, -ㅂ시다, -시오.'));
-add(B('**Polite (해요체):** -요, -죠, and the one-syllable “네/예”.'));
-add(B('**Plain (반말):** common 해체/해라체 final syllables; -니/-나/-까/-가/-고 only with a question mark, and -게/-걸 only after a ㄹ final consonant, to avoid nouns and adverbs.'));
-add(P('Other sentences (noun fragments, which are frequent in dialogue) are left unclassified. The surprisal of sentence *s* by character *c* with level ℓ is its self-information (Lecture 2):'));
+add(P('**Speech level and surprisal (FR-AI-01).** After removing parenthetical directions and quotations, each sentence ending is mapped to formal (합쇼체: -ㅂ니다, -ㅂ니까, -ㅂ시다, -시오), polite (해요체: -요, -죠, “네/예”) or plain (반말: common 해체/해라체 endings; -니/-나/-까/-가/-고 only with a question mark, -게/-걸 only after a ㄹ final consonant); other fragments are left unclassified. The surprisal of sentence *s* by character *c* with level ℓ is its self-information (Lecture 2):'));
 add(EQ('surprisal(s) = −log₂ P(ℓ | c),     P(ℓ | c) = (n_c,ℓ − 1 + α) / (N_c − 1 + 3α),     α = 1'));
-add(P('where *n*_c,ℓ is the number of *c*’s sentences at level ℓ and *N*_c the number of *c*’s classified sentences. **Leave-one-out** (the −1 terms) removes the scored sentence from the distribution, so a sentence is never judged by itself; **Laplace smoothing** (α = 1) keeps unseen levels from having probability zero. A sentence is flagged at ≥ 3 bits (P ≤ 1/8). With smoothing, at least five other sentences at one level are needed before anything can be flagged (1/(5+3) = 1/8), so characters with little evidence are never flagged.'));
-add(P('**Per-addressee distribution with back-off (FR-CF-02).** People change speech level by addressee, so the conflict check uses P(ℓ | c, addressee). The addressee is estimated as the previous different speaker in the same scene, or the next one if none. If *c* has fewer than five other sentences to that addressee, the estimate **backs off** to *c*’s overall distribution P(ℓ | c).'));
-add(P('**Speech-level drift per scene.** In the per-character view, each scene (or act) is compared with the rest of the play by KL divergence (Lectures 2 and 5):'));
+add(P('**Leave-one-out** (the −1 terms) keeps a sentence from judging itself and **Laplace smoothing** keeps unseen levels above zero. A sentence is flagged at ≥ 3 bits (P ≤ 1/8), which needs at least five other sentences at one level. The conflict check uses P(ℓ | c, addressee), with the addressee estimated as the previous different speaker in the scene, and **backs off** to P(ℓ | c) when fewer than five sentences to that addressee exist (FR-CF-02). The per-character view compares each scene with the rest by KL divergence (Lectures 2 and 5) and marks scenes at ≥ 1 bit (both sides ≥ 3 sentences):'));
 add(EQ('D_KL(P_scene ‖ P_rest) = Σ_ℓ P_scene(ℓ) · log₂ ( P_scene(ℓ) / P_rest(ℓ) )'));
-add(P('Both distributions are smoothed with α = 1; the divergence is computed only when the scene and the rest each have ≥ 3 classified sentences, and shown at ≥ 1 bit together with the level that rose most.'));
-add(figurePair(FIG('voice-check'), FIG('voice-drift'), 'Speech-level check in the per-character view: an unusual sentence with its probability and surprisal (left) and a scene whose speech level drifted (right).', ['Unusual sentence', 'Drift per scene']));
-add(B('**Output.** Conflicts grouped by type (speech setting → clock → timeline → usual speech), with evidence links; four per type are shown and the rest fold under “N more”; usual-speech conflicts are ordered by surprisal. “This change is intended” hides a conflict. Nothing in the script is changed.'));
-add(B('**Proposed model.** (1) A **speech-level classifier**: a small Korean encoder (e.g. KLUE-RoBERTa) fine-tuned on *sentence + preceding line* to predict the level *and* the addressee. Its data would be built as in Section 6.3 — broad labels from rules and an LLM, a human-checked subset to fix the definition, then distillation into the small model. (2) **Semantic contradiction**: a Korean NLI model (e.g. one trained on KLUE-NLI) classifying (card fact, line) pairs as contradiction/neutral/entailment, with only uncertain pairs re-checked by an LLM. Clock normalization and the timeline check are exact computations and stay rule-based.'));
+add(P('**Limit.** Looking at one ending syllable misses plain sentences (recall 74.3% in Section 6.3), the addressee estimate fails in many-character scenes (48 → 68 flags in Section 6.3), and semantic contradictions are caught only when a time expression is present.'));
+add(spec('Proposed model — speech-level classifier.', [
+  ['Input', 'The sentence, the previous sentence of the same line, the preceding line with its speaker, and the cast of the scene, e.g. `{"sentence":"Shutters down, get out, quick.","prev":{"speaker":"Clerk","text":"You both need to leave."},"cast":["Sujin","Clerk","Gyeongho"]}`'],
+  ['Model', '**`klue/roberta-base`** or **`beomi/KcELECTRA-base`** (both Korean pretrained encoders; compared on the same sample, Table 12) fine-tuned with Hugging Face Transformers, with two heads: speech level (formal/polite/plain/none) and addressee (a cast member, soliloquy, audience). Its tokenizer must be loaded as `BertTokenizer`. Exported to ONNX and quantized to 8 bits to run in the browser'],
+  ['Training data', 'Section 6.3’s procedure, scaled up: thousands of sentences labelled by the rules and an LLM, a human-labelled subset to fix the definition, then distillation into the small model; public-domain plays and scripts whose writers consent'],
+  ['Output', '`{"level":"plain","p":0.94,"addressee":"Sujin","pAddr":0.71}` → fed into the same surprisal formula; only the estimates of ℓ and the addressee change, the statistics stay'],
+  ['On screen', 'The same conflict list; when the addressee is uncertain (pAddr < 0.5) the check backs off to the character’s overall distribution'],
+  ['Evaluation', 'On the Section 6.3 sample: precision, coverage, plain recall, addressee accuracy, and the number of usual-speech flags on *The Seagull* (48/68 today)'],
+]));
+add(spec('Proposed model — semantic contradiction (NLI).', [
+  ['Input', '(premise = a fact on a card, hypothesis = a line mentioning that card), e.g. (“first train: time 5:30”, “First train’s at five, so an hour left.”)'],
+  ['Pre-processing', 'Only blocks that mention the card’s title or an alias are paired, reusing today’s backlinks'],
+  ['Model', 'The same **`klue/roberta-base`** fine-tuned on the public **KLUE NLI** dataset (premise, hypothesis, entailment/neutral/contradiction) and run in the browser; only uncertain pairs are re-checked with the **Claude API**'],
+  ['Output', '`{"label":"contradiction","p":0.88}` → p ≥ 0.8 becomes the existing `Conflict` (title, detail, evidence)'],
+  ['Evaluation', 'Precision and recall on scripts with planted contradictions, like the demo script'],
+]));
 
-add(H2('5.5 Connection map'));
-add(figure(FIG('notes-graph-acts'), 'Connection map of the two-act sample play: scenes fixed on the horizontal spine, characters above, places and props below.', 520));
-add(B('**Raw data.** Scenes, speaking characters, place/prop cards, and the counts of lines, mentions and exchanges between them.'));
-add(B('**Current processing.** Nodes and edges are laid out with a force-directed method written from scratch. Scenes are fixed on a horizontal spine in play order, with extra space between acts; characters are pulled to a band above the spine and cards to a band below. Edges act as springs with strength ∝ min(4, 1 + log₂ weight); all node pairs repel with inverse-square force, more strongly within a band so labels do not overlap. 320 iterations with cooling and a fixed random seed give the same picture for the same script. The demo produces 7 nodes (3 scenes, 3 characters, 1 card) and 11 edges.'));
-add(B('**Output.** An SVG map. Hovering or focusing a node shows only what is connected; clicking goes to the scene (word view) or the card.'));
-add(B('**Proposed model.** Today names are linked only when they appear verbatim. An LLM would propose alias and coreference links (“that man” → Gyeongho) for the writer to confirm as card aliases, and relation extraction would add edge types (family, rivalry, …). The layout algorithm stays.'));
+add(H2('5.4 Connection map'));
+add(figure(FIG('notes-graph-acts'), 'Connection map of the two-act sample play: scenes on the horizontal spine, characters above, places and props below.', 500));
+add(P('**Now.** Scenes, speaking characters and place/prop cards are nodes; line counts, mentions and exchanges are edges. Scenes are fixed on a horizontal spine in play order (wider gaps between acts); characters are pulled to a band above and cards to a band below. Edges are springs with strength ∝ min(4, 1 + log₂ weight), node pairs repel with inverse-square force, and 320 iterations with cooling and a fixed seed give the same picture for the same script — written without external libraries. The demo gives 7 nodes and 11 edges. Hovering shows only what is connected; clicking goes to the scene or card. **Limit:** names are linked only when they appear verbatim.'));
+add(spec('Proposed model — alias and reference resolution.', [
+  ['Input', 'The character and card list, and blocks likely to refer to them without the name (“that man”, “miss”, “that thing”)'],
+  ['Model', '**Claude API** (`claude-opus-5-5`), on request; once confirmed pairs accumulate, a small `klue/roberta-base` classifier can take over'],
+  ['Output', '`{"mention":"that man","block":"b23","target":"char:Gyeongho","confidence":0.82}` → added to the card’s aliases when the writer confirms'],
+  ['On screen', 'Backlinks and the map already read aliases, so new edges appear automatically; the map code does not change'],
+  ['Evaluation', 'Accuracy against mention–target pairs labelled by a person'],
+]));
 
-add(H2('5.6 Where models run, and what the question prompt looks like'));
-add(P('**Where.** Small models that only read the script (embeddings, the speech-level classifier, NLI) run in the browser, e.g. as ONNX models via transformers.js: the script never leaves the machine and there is no per-use cost. Only tasks that must write text (question phrasing, fact extraction) call an LLM API, on request, sending only the selected scene and related cards, which are shown to the writer before sending. Cost therefore scales with the writer’s requests, not with the script (Lecture 7).'));
-add(P('**LLM question generation (RAG + few-shot, design).** An `llmQuestions` implementation is placed behind the `QuestionSource` boundary:'));
-add(N('The rules find the gaps for the current scene and their evidence blocks (stage 1, unchanged).', 'num1'));
-add(N('Cards and blocks are embedded; the cards and blocks closest to the current scene are retrieved (RAG, Lecture 4) so that the model does not invent setting outside the writer’s world.', 'num1'));
-add(N('A prompt with few-shot examples of good questions (in-context learning, Lecture 4) is built:', 'num1'));
+add(H2('5.5 The model stack and the question prompt'));
+add(P('The design uses three external models and one small model of our own: the **Claude API** (`claude-opus-5-5`) writes, through a small proxy so no key sits in the browser; **`multilingual-e5-small`** finds, in the browser; **`klue/roberta-base`** or **`KcELECTRA-base`**, fine-tuned and run in the browser, judge speech level and contradiction; and a hand-written **logistic regression** ranks questions.'));
+
+add(H3('How the models were chosen'));
+add(P('The models were chosen in four steps.'));
+add(N('**Task type decides the architecture.** All candidates are Transformers (self-attention). Tasks that must **write** (question wording, fact extraction, references) go to a **decoder LLM**, which generates text; tasks that **find or judge** (retrieval, speech level, contradiction) go to an **encoder**, which reads a sentence in both directions to classify it and is small enough for the browser.', 'num3'));
+add(N('**Constraints filter the candidates.** (a) Scripts are unpublished, so retrieval and judging must run in the browser; (b) that limits models to base size or smaller; (c) they must be pretrained on, or cover, Korean well; (d) they must be public. Only writing may use an external LLM — on request, with what is sent shown first.', 'num3'));
+add(N('**The remaining candidates are compared** (Table 12).', 'num3'));
+add(N('**Validation decides.** On the Section 6.3 sample and the demo script: the speech-level candidate that beats the rule baseline (precision 96.6%, plain recall 74.3%) is kept; retrieval is scored by whether the cards a person marks as needed for each of the demo’s 17 questions appear in the top 5; the contradiction threshold (0.8) is set on a script with planted contradictions.', 'num3'));
+add(tbl('Candidates compared for each role (○ yes · △ partly · × no). Quality differences that are not yet measured are left to validation.', ['Role', 'Candidate', 'Korean', 'Runs in browser', 'Fit to task and domain', 'Decision'], [
+  ['Write', '**Claude API**', '○', '× (external, on request)', '○ output forced into a JSON schema', '**Chosen:** matches the screen types directly and shares the definitions of the Section 6.3 labels; other commercial LLMs are comparable and stay swappable behind the boundary'],
+  ['', 'Small in-browser LLM', '△', '○', '△', 'Korean generation quality too low'],
+  ['Find', '**multilingual-e5-small**', '○ multilingual', '○ small, official ONNX port', '○ contrastively trained for retrieval', '**Chosen** (needs `query:`/`passage:` prefixes)'],
+  ['', 'BGE-M3', '○', '△ large-size, heavy', '○', 'A quality candidate, but large for the browser'],
+  ['Judge: speech level', '**klue/roberta-base**', '○ Korean pretraining', '○ base', '△ mostly written-style text', '**Compare, then choose**'],
+  ['', '**KcELECTRA-base**', '○ Korean pretraining', '○ base', '○ trained on news comments (colloquial, plain speech)', '**Compare, then choose:** may fit dialogue endings better'],
+  ['Judge: contradiction', '**klue/roberta-base + KLUE NLI**', '○', '○', '△ general-domain sentences, not dialogue', '**Chosen:** trainable directly on public NLI data; low-confidence pairs re-checked by Claude'],
+  ['', 'Claude for every pair', '○', '×', '○', 'Accurate, but many pairs mean high cost and data leaving the machine'],
+  ['Rank', '**Logistic regression**', '—', '○', '○ one writer gives only dozens of feedback events', '**Chosen:** small and interpretable; a neural ranker would overfit this little data'],
+], [1.4, 2.2, 1.3, 1.6, 2.2, 3.1]));
+add(P('In-browser models keep the script on the machine at no per-use cost. The Claude API is called on request, sending only the selected scene and related cards, shown to the writer before sending, so cost scales with the writer’s requests rather than the script (Lecture 7). The question prompt:'));
 add(CODE([
   '[System] You are a playwriting teacher. Do not write dialogue; only ask questions.',
   'Do not invent facts that are not in the notes and lines below. Cite evidence block ids.',
@@ -262,14 +317,13 @@ add(CODE([
   '[Current scene blocks] b17 Scene 2 — 4 a.m., store outside the station / b19 (...) / b20 GYEONGHO: ...',
   '[Gaps found by rules] weather:b17, relation:Sujin|Gyeongho',
   '',
-  '[Output] JSON: [{ "text": question, "evidence": [block ids], "saveTo": {card, key} }] × 3',
+  '[Output] JSON: [{ "id": gap id, "text": question, "evidence": [block ids] }] × 3',
 ]));
-add(N('The output is validated against the JSON schema, evidence ids are checked to exist, and the questions are shown in the same question cards; the writer’s reactions go into the same feedback log.', 'num1'));
-add(H2('5.7 Mapping to the course'));
+add(H2('5.6 Mapping to the course'));
 add(tbl('How the course lectures appear in Makgan.', ['Lecture', 'In Makgan'], [
-  ['L1 Hand-crafted features in machine learning', 'Speaker detection, card candidates, question rules, speech-level classification — each with the place a learned model would take'],
+  ['L1 Hand-crafted features in machine learning', 'Speaker detection, card candidates, question rules, speech-level classification, logistic-regression question ranking'],
   ['L2 Information theory', 'Surprisal −log₂P, KL divergence per scene'],
-  ['L4 RAG, in-context learning', 'LLM question generation: retrieval of cards and blocks + few-shot examples'],
+  ['L4 RAG, in-context learning', 'Question generation: retrieval of cards and blocks + few-shot examples'],
   ['L4 InstructGPT (human feedback)', 'Answer / Later / Not needed and “intended change” as the writer’s preference data'],
   ['L7 Cost optimization', 'Rules and small in-browser models by default; an LLM only on request'],
 ], [3, 7]));
@@ -284,106 +338,84 @@ add(tbl('Verification results.', ['Item', 'Result', 'How'], [
   ['Real browser', '**21/21 passed** (Chrome 159)', 'fresh build, `check:browser`, 2026-12-16'],
   ['Single-file build', '386 KB; works from file:// offline, incl. .docx import', 'part of the browser checks'],
 ], [3, 3.5, 3.5]));
-add(P('The 21 browser checks cover speaker suggestion on Enter, ignoring Enter during IME composition (simulated via the Chrome DevTools Protocol), `name:` registration, persistence after reload, page turning in the book view, .docx and EUC-KR import, questions, the four conflicts, the connection map, evidence links and the absence of page errors. What was not verified is listed in Section 7.'));
+add(P('The browser checks cover the main flows — speaker suggestion, IME composition (simulated via the Chrome DevTools Protocol), import, the book view, questions, conflicts, the map and evidence links; what was not verified is listed in Section 7.'));
 add(H2('6.2 Behaviour on the demo script'));
-add(P('The values in Figure 2 are the results: 30 lines of plain text were structured into 3 characters and 25 blocks, and the rules produced 17 questions, 6 card candidates, 2 conflicts (4 after the writer’s answer) and a 7-node map. The demo script was written by us to exercise the features, so this demonstrates that the system works as designed, not how well it performs in general. For that we used an external script.'));
-add(H2('6.3 External script, The Seagull: how far the rule baseline goes'));
-add(P('**Data.** A Korean performance translation of Chekhov’s *The Seagull* (trans. Seo Gi-su) was extracted from PDF using font and position (bold names, indented dialogue), skipping the footnotes after each act: 4 acts, 13 speakers, 664 speeches, 1,956 sentences. The translation is the translator’s work, so it is not in the repository and **no sentence of it is quoted in this report**; only aggregates are given. The evaluation uses the same `voice.ts` as the app.'));
-add(P('**Accuracy.** 200 sentences were sampled with a fixed seed. Labels (formal / polite / plain / none) were assigned by Claude (an LLM) with context, under a **form-based** definition: the sentence ending decides; noun phrases, vocatives, interjections and fragments ending in “…” are *none*; complete clauses ending in a connective without -요 are *plain*. These are not human gold labels, so the author independently labelled the first 41 sentences of the same sample, without seeing the LLM labels, to measure agreement.'));
+add(P('The values in Figure 4 are the results: 30 lines became 3 characters and 25 blocks, and the rules produced 17 questions, 6 card candidates, 2 conflicts (4 after the writer’s answer) and a 7-node map. The demo was written to exercise the features, so it shows that the system works as designed; general behaviour is tested on an external script next.'));
+add(H2('6.3 External script: The Seagull'));
+add(P('**Data.** A Korean performance translation of Chekhov’s *The Seagull* (trans. Seo Gi-su), extracted from PDF using font and position: 4 acts, 664 speeches, 111 stage directions, no scene divisions. The translation is the translator’s work, so it is not in the repository and **no sentence of it is quoted here**; only aggregates and single prop names are given. Makgan was not tuned on this play.'));
+add(H3('The setting notes on an unseen script'));
+add(P('The whole play was imported and every setting-note feature was run on it with the same code as the app (Table 15). We also checked the case where all card candidates are accepted without review; in practice the writer reviews each one.'));
+add(tbl('The setting notes run on The Seagull. Whether each candidate is a real prop or place was judged by Claude.', ['Feature', 'Result', 'Observation'], [
+  ['Import', '12 characters, 778 blocks (4 acts, 111 directions, 663 lines)', 'With no scene divisions, the four acts act as scenes'],
+  ['Card candidates', '32 candidates; **26 (81%) are real props or places**', 'The 6 others are a body part, a time word, an event, a gesture and two verbal nouns. Without scene titles, places (the lake, the drawing room, the terrace) are filed as props. The title symbol, the seagull, ranks second with 17 mentions'],
+  ['Questions', '129 (speech level 67, relation 39, goal 11, names 9, exit 2, time 1); 141 after accepting all candidates', 'Twelve characters produce many pair questions; acts are so long that each mentions weather somewhere, so no weather question appears'],
+  ['Conflicts', '68 usual-speech deviations; +1 clock conflict after accepting all candidates', 'The clock conflict comes from the false candidate “morning” — a wrong candidate leads to a false conflict report'],
+  ['Connection map', '16 nodes / 89 edges; 48 / 145 after accepting all candidates', '—'],
+  ['Time', '35 ms for candidates, questions, conflicts and map', 'Node on the author’s PC'],
+], [1.6, 3.8, 4.6]));
+add(P('The main features run end to end on a script they were not written for, and two weaknesses appear in the numbers. **Number of questions:** with a large cast the rules produce many questions, so ordering matters (the ranking model in Section 5.2). **Candidate errors:** one in five candidates is not a prop or place, and an accepted wrong candidate produces a false conflict report (why candidates must be accepted by the writer, and LLM extraction in Section 5.1).'));
+add(H3('Accuracy of the rule-based speech-level classifier'));
+add(P('200 sentences were sampled with a fixed seed and labelled by Claude (an LLM) under a form-based definition (the sentence ending decides; fragments are *none*). Against these labels the rules reach the precision and coverage in Table 16. Every error is about *whether* to classify, never one level confused with another: the 5 false positives are fragments whose last syllable matches a plain ending, and most of the 19 misses are plain endings missing from the rule list (contractions, exclamatives). The author independently labelled 41 of the sentences; agreement with the LLM was 30/41 (Cohen’s κ = 0.57), mostly because the author judged by relationship and context rather than form.'));
 add(tbl('Rule-based speech-level classifier on The Seagull (n = 200, LLM labels).', ['Metric', 'Value'], [
   ['Precision (correct when a level is given)', '**96.6%** (144/149)'],
   ['Coverage (sentences with a level that receive one)', '**85.7%** (144/168)'],
-  ['Exact agreement incl. “none”', '85.5% (171/200)'],
   ['Recall per level', 'formal 100% (7/7) · polite 94.3% · **plain 74.3%**'],
-  ['Share of all 1,956 sentences classified', '75.2% (1,471)'],
 ], [6, 4]));
-add(tbl('Confusion matrix (rows = label, columns = classifier).', ['', 'Formal', 'Polite', 'Plain', 'Not classified'], [
-  ['Formal', '7', '0', '0', '0'], ['Polite', '0', '82', '0', '5'], ['Plain', '0', '0', '55', '19'], ['None', '0', '0', '5', '27'],
-], [2, 1.5, 1.5, 1.5, 2], { align: [undefined, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER] }));
-add(P('**Failure types.** The classifier never confused one level with another; every error is about *whether* to classify. The **5 false positives** are all fragments without a speech level (a single noun, a phrase trailing off) whose last syllable happens to match a plain ending. The **19 misses** are mostly plain endings missing from the rule list — contractions, exclamatives (-람, -다니), quotative -라지, and -나 without a question mark — plus some caused by the labelling rule (connective = plain). Adding endings would raise recall but also raise noun false positives: a rule that looks at one syllable cannot tell them apart, which is why a context-aware classifier is proposed.'));
-add(P('**Agreement with a human.** On the 41 sentences, the author and the LLM agreed on 30 (73.2%, Cohen’s κ = 0.57, moderate). Scored against the author’s labels, precision is 70.6% (24/34) and coverage 88.9% (32/36). The disagreements reflect a different **definition** rather than mistakes: the LLM labels followed the form of the ending, while the author often judged by the relationship and context — for example a sentence ending in a plain form from a character who speaks politely, or the plain-style monologue of the play-within-the-play. Makgan measures form, so the main results use the LLM labels; but the gap shows that what a writer means by “speech level” includes relationship and context, which is why the stage-2 classifier should take the preceding line and the addressee as input.'));
-add(tbl('Act-level speech drift with KL ≥ 1 bit (counts are formal / polite / plain).', ['Character · act', 'KL', 'This act', 'Other acts'], [
-  ['Medvedenko · Act 4', '1.57 bits, toward plain', '3 / 8 / 19', '8 / 23 / 1'],
-  ['Treplev · Act 3', '1.05 bits, toward plain', '0 / 0 / 48', '8 / 120 / 91'],
-  ['Polina · Act 4', '1.03 bits, toward plain', '0 / 7 / 8', '0 / 38 / 2'],
-], [3, 3, 2, 2]));
-add(P('**Drift.** All three flagged drifts match events in the play: by Act 4, two years later, Medvedenko is married to Masha and speaks plainly to his wife; Act 3 is where Treplev openly clashes with his mother. This is qualitative evidence that per-act KL finds changes that need an explanation.'));
-add(P('**Usual-speech flags and the addressee.** Using each character’s overall distribution, 48 sentences reached 3 bits; most were *normal* changes by addressee (plain to family, polite to others, formal to the audience). This observation is why the conflict check uses per-addressee distributions with back-off. Yet with per-addressee distributions on the same play, flags **rose to 68** (62 of them judged by the per-addressee distribution). The addressee estimate — “the previous different speaker in the scene” — is often wrong in many-character scenes, and splitting by addressee leaves few sentences per pair, which sharpens the distributions. An approximation that works for two-person scenes like the demo breaks down in a classical play with a large cast. **The main conclusion of this evaluation is that addressee estimation itself must become a model**, which is why the proposed classifier predicts the addressee as well.'));
-add(P('**Summary.** The rule baseline is almost always right when it commits (precision 96.6%), but it misses many plain sentences (recall 74.3%) and cannot handle speech that changes by addressee. These are the targets for stage 2. The 200 LLM labels and the 41-sentence human check are also a pilot of how that model’s training and evaluation data would be built.'));
-add(H2('6.4 Performance on a long script'));
-add(P('With the whole of *The Seagull* (778 blocks) loaded, import took about 1 s, the book view about 1.2 s (152 pages) and the setting notes about 0.3 s, without freezing the page (measured 2026-12-16 in Chrome on the author’s PC). The sample play prints to the same 12 pages as on screen, at 152 × 225 mm.'));
+add(P('**Addressee.** With each character’s overall distribution, 48 sentences reached 3 bits, mostly normal changes by addressee. With per-addressee distributions they **rose to 68**, because “the previous different speaker” is often not the addressee in many-character scenes. The rule baseline is therefore accurate when it commits but misses plain speech and cannot follow speech that changes by addressee — what the classifier in Section 5.3 is meant to fix; which predicts the addressee as well. Per-act KL also flagged three drifts that match events in the play (e.g. Medvedenko in Act 4, now married to Masha).'));
+add(P('**Performance.** In Chrome on the author’s PC, the whole play (778 blocks) imported in about 1 s, the book view laid out 152 pages in about 1.2 s and the setting notes opened in about 0.3 s (2026-12-16).'));
 
 // 7 Limitations & future
 add(H1('7. Limitations and Future Work'));
 add(H2('7.1 Limitations'));
-add(B('**Rules.** Questions, candidates and conflicts depend on the words and format used in the script. Weather mentioned only metaphorically, or “that man” instead of a name, is missed; semantic contradictions (a dead character speaking) are not detected.'));
-add(B('**Speech level.** Only sentence endings are used; archaic levels such as 하오체 are not supported. The addressee estimate is reliable only in two-person scenes (48 → 68 in Section 6.3). Soliloquies may be attributed to the previous speaker, and a greeting such as “감사합니다” (formal) can be flagged as unusual.'));
-add(B('**Evaluation.** Accuracy is measured against LLM labels, with only 41 human-checked sentences (κ = 0.57). Whether questions actually help writers was not measured with users; the feedback log stores counts only.'));
+add(B('**Rules.** Questions, candidates and conflicts depend on the words and format of the script: metaphorical weather, “that man” instead of a name and semantic contradictions are missed (19% noisy candidates and 129 questions on *The Seagull*).'));
+add(B('**Speech level.** Only sentence endings are used, archaic levels such as 하오체 are not supported, and the addressee estimate holds only in two-person scenes (Section 6.3).'));
+add(B('**Evaluation.** Accuracy is measured against LLM labels with 41 human-checked sentences (κ = 0.57); whether questions help writers was not measured with users.'));
 add(B('**Not verified.** Typing with a real Korean IME by a person (IME handling was verified only by CDP simulation), macOS ⌥ shortcuts, Safari and Firefox. The 60-minute one-act limit and 250 characters per minute are defaults without empirical basis.'));
-add(B('**Scope.** No multiple scripts, no .docx/.hwpx export, no collaboration; storage is a single localStorage entry.'));
+add(B('**Scope.** No multiple scripts, no .docx/.hwpx export, no collaboration.'));
 add(H2('7.2 Future work'));
 add(N('**Stage-2 models where the rules fail first.** Build the speech-level classifier (with addressee) using the pipeline of Section 6.3 — rules + LLM labels → human check → distillation — and compare it with the rule baseline on the same sample.', 'num2'));
-add(N('**LLM question generation** (Section 5.6) and a **ranker trained on the feedback log**; a user study measuring whether writers resume writing after asking.', 'num2'));
+add(N('**LLM question generation** (Sections 5.2, 5.5) and a **ranker trained on the feedback log**; a user study measuring whether writers resume writing after asking.', 'num2'));
 add(N('**“Ask me” as a small agent.** Let an LLM choose tools such as `find gaps`, `search cards`, `list conflicts` and `read scene` to gather evidence before asking — with no write access, so the AI still never writes dialogue.', 'num2'));
-add(N('Product work: .docx/.hwpx export, multiple scripts and named snapshots (IndexedDB), and checks with a real Korean IME, macOS, Safari and Firefox.', 'num2'));
 
 // 8 Gen AI
 add(H1('8. Use of Generative AI'));
-add(P('The code, tests, documents and figures of this project were produced with **Claude Code** (Anthropic’s coding agent). The 200 speech-level labels in Section 6.3 were also assigned by Claude, as stated there. Product direction and design decisions were made by the author; the main ones recorded in the progress log (`docs/progress.md`) are:'));
-add(B('**Direction toward setting notes (2026-12-14).** The author pointed out that an ending-only voice check looked like an add-on unrelated to the core pain points, and decided that the AI should ask questions based on what has been written, organize the setting as linked notes, and show where it collides — instead of writing dialogue. The voice check was absorbed as one kind of conflict.'));
-add(B('**An MVP whose model slots are filled by rules, with the models as a proposal (2026-12-14),** so that the grader can use every feature without an API key.'));
-add(B('**Design (2026-12-15):** keep the “manuscript on a dark stage” concept and refine it, centered on the setting notes.'));
-add(B('**Book view replacing the manuscript-paper view; Pretendard for the controls (2026-12-15).**'));
-add(B('**Longer sample play (2026-12-15):** extended to two acts and four scenes so the book view exceeds ten pages; this exposed and fixed a bug where quoted lines of a play-within-the-play were counted as the speaker’s own speech level.'));
-add(B('**Act labels on the connection map (2026-12-15)** after the author noticed scenes of different acts could not be told apart.'));
-add(B('**Report stage (2026-12-17):** fixing the form-based label definition, labelling 41 sentences by hand, and choosing the data-centered Figure 2 out of three figure drafts (structure diagram, writer journey, data fan-out).'));
+add(P('The code, tests, documents and figures were produced with Claude Code (Anthropic’s coding agent), and the 200 evaluation labels in Section 6.3 were assigned by Claude, as stated there. Product direction and the key decisions were made by the author: that the AI asks, organizes and shows instead of writing dialogue; that the setting notes are the main feature; replacing the manuscript-paper view with the book view; and defining the speech-level labels and checking 41 sentences by hand. Dated decisions are kept in `docs/progress.md`.'));
 
 // References
 add(H1('References'));
-add(B('Sogang University, Data & AI lecture notes: L1 (hand-crafted features), L2 (information theory), L4 (RAG, in-context learning, InstructGPT), L5 (KL divergence), L7 (cost optimization).'));
-add(B('Anton Chekhov, *The Seagull* (갈매기), Korean performance translation by Seo Gi-su (PDF). Used for evaluation only; not quoted.'));
-add(B('Makgan product proposal `docs/proposal.txt` (reference for FR numbers) and design notes `docs/design-notes.md`.'));
-add(B('Libraries: TypeScript, Vite, Vitest, jsdom, Playwright (core), mammoth.js. Fonts: Noto Serif KR, Pretendard.'));
+add(P('Sogang University, Data & AI lecture notes (Lectures 1, 2, 4, 5, 7). — Anton Chekhov, *The Seagull* (갈매기), Korean performance translation by Seo Gi-su; used for evaluation only, not quoted.'));
 
 // Appendix
-add(H1('Appendix A. Screens'));
-add(figurePair(FIG('role-view'), FIG('import-docx'), 'Per-character view with cue lines (left) and the .docx import review step with detected characters (right).', ['Per-character view', '.docx import review'], 235));
-add(figurePair(FIG('notes-cards'), FIG('book-turning'), 'Setting cards with facts and backlinks (left) and a page turn in the book view (right).', ['Setting cards', 'Book view, page turn'], 235));
-add(H1('Appendix B. Functional requirements'));
+add(H1('Appendix. Functional requirements'));
 add(tbl('Status of the functional requirements of the proposal.', ['Area', 'Requirements', 'Status'], [
   ['Block editor, speaker input, block operations, structure', 'FR-ED-01–07, FR-SP-01–05, FR-BO-01–09, FR-ST-01–02', 'Implemented'],
-  ['Characters', 'FR-CH-01–04', 'Implemented (character notes FR-CH-05 replaced by setting cards)'],
-  ['Length', 'FR-LN-01–06', 'Implemented (A4 page estimate FR-LN-07 not built)'],
-  ['Views', 'FR-VW-01–04', 'Implemented (FR-VW-02 replaced by the book view)'],
-  ['Per-character view', 'FR-RV-01–07', 'Implemented'],
-  ['Import', 'FR-IM-01–08', 'Implemented'],
-  ['Export', 'FR-EX-01–02', 'Implemented (file export FR-EX-03 not built)'],
-  ['AI assistance', 'FR-AI-01', 'v1 (statistical) implemented; v2 (model) proposed'],
-  ['Setting notes, questions, conflicts', 'FR-NT-01–04, FR-QS-01–03, FR-CF-01–05', 'Implemented (rules); model versions proposed'],
-], [3.5, 4, 3.5]));
+  ['Characters, length, views', 'FR-CH-01–04, FR-LN-01–06, FR-VW-01–04', 'Implemented (character notes FR-CH-05 replaced by setting cards; A4 estimate FR-LN-07 not built; FR-VW-02 replaced by the book view)'],
+  ['Per-character view, import, export', 'FR-RV-01–07, FR-IM-01–08, FR-EX-01–02', 'Implemented (file export FR-EX-03 not built)'],
+  ['AI assistance; setting notes, questions, conflicts', 'FR-AI-01, FR-NT-01–04, FR-QS-01–03, FR-CF-01–05', 'Implemented with rules and statistics; model versions proposed (Section 5)'],
+], [3, 3.5, 4.5], { size: 18 }));
 
 // ═════════════════════════ DOCUMENT ═════════════════════════
 const numbered = (ref) => ({ reference: ref, levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 400, hanging: 300 } } } }] });
 const doc = new Document({
   creator: 'Chanwoo Kim', title: 'Makgan — Technical Report', description: 'Data & AI individual project report',
   styles: {
-    default: { document: { run: { font: FONT, size: 21, color: INK } } },
+    default: { document: { run: { font: FONT, size: 22, color: INK, language: { value: 'en-US', eastAsia: 'ko-KR' } } } },
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { font: { ascii: 'Georgia', hAnsi: 'Georgia', eastAsia: 'Malgun Gothic' }, size: 30, bold: true, color: PLUM },
-        paragraph: { spacing: { before: 300, after: 120 }, keepNext: true, keepLines: true, outlineLevel: 0 } },
+        run: { font: { ascii: 'Georgia', hAnsi: 'Georgia', eastAsia: 'Pretendard' }, size: 32, bold: true, color: PLUM },
+        paragraph: { spacing: { before: 240, after: 100 }, keepNext: true, keepLines: true, outlineLevel: 0 } },
       { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { font: FONT, size: 24, bold: true, color: PLUM },
+        run: { font: FONT, size: 26, bold: true, color: PLUM },
         paragraph: { spacing: { before: 220, after: 80 }, keepNext: true, keepLines: true, outlineLevel: 1 } },
       { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { font: FONT, size: 21, bold: true, italics: true, color: INK },
+        run: { font: FONT, size: 22, bold: true, italics: true, color: INK },
         paragraph: { spacing: { before: 160, after: 60 }, keepNext: true, keepLines: true, outlineLevel: 2 } },
     ],
   },
   numbering: { config: [
     { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } },
       { level: 1, format: LevelFormat.BULLET, text: '–', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 260 } } } }] },
-    numbered('num'), numbered('num1'), numbered('num2'),
+    numbered('num'), numbered('num1'), numbered('num2'), numbered('num3'),
   ] },
   sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1300, left: 1440, right: 1440 } } },

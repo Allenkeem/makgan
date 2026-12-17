@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan — existing tools, official screens</title>
+<!-- 보고서 그림(2.3절): 기존 서비스의 공식 화면 네 장(2×2). 설명은 보고서의 표로 뺐다. 인쇄용(폭 1000px).
+     이미지는 각 회사의 공개 이미지(출처: ../external/SOURCES.md). ?lang=ko | en. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1000px; background: #fff; color: #231c27; font-family: 'Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif; padding: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tile { border: 2px solid #d4ccd8; border-radius: 10px; overflow: hidden; }
+  .hd { padding: 8px 12px; background: #f5f2f7; border-bottom: 1.5px solid #d4ccd8; font-size: 20px; }
+  .hd b { font-family: 'Noto Serif KR', serif; } .hd span { color: #5f5864; font-size: 17px; margin-left: 8px; }
+  .shot { height: 300px; background: #fafafa; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .shot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+</style>
+</head>
+<body>
+<div class="grid" id="g"></div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const T = {
+  ko: [['Final Draft', '편집 화면', 'finaldraft-editor.png'], ['Final Draft', 'Beat Board(구성 카드)', 'finaldraft-beatboard.png'], ['Obsidian', '그래프 보기', 'obsidian-graph.png'], ['Sudowrite', 'Story Bible(설정집)', 'sudowrite-story-bible.png']],
+  en: [['Final Draft', 'editor', 'finaldraft-editor.png'], ['Final Draft', 'Beat Board', 'finaldraft-beatboard.png'], ['Obsidian', 'graph view', 'obsidian-graph.png'], ['Sudowrite', 'Story Bible', 'sudowrite-story-bible.png']],
+}[lang];
+document.getElementById('g').innerHTML = T.map(([n, s, f]) => `<div class="tile"><div class="hd"><b>${n}</b><span>${s}</span></div><div class="shot"><img src="../external/${f}"></div></div>`).join('');
+</script>
+</body>
+</html>

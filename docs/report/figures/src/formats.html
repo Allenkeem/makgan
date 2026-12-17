@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan — the same lines in three formats</title>
+<!-- 보고서 그림(2.3절): 같은 대사를 세 형식으로. 인쇄용(폭 1000px, 본문 19~21px ≈ 보고서에서 8.5~9.5pt). ?lang=ko | en. -->
+<style>
+  :root { --ink:#231c27; --mute:#5f5864; --accent:#b8213a; --line:#d4ccd8; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1000px; background: #fff; color: var(--ink); font-family: 'Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif; padding: 16px 16px 18px; }
+  .fmts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+  .fmt { border: 2px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .lbl { font-size: 20px; font-weight: 700; padding: 10px 12px; background: #f5f2f7; border-bottom: 1.5px solid var(--line); line-height: 1.3; }
+  .lbl span { display: block; font-weight: 500; font-size: 16px; color: var(--mute); }
+  .page { padding: 14px 12px; font-size: 19px; line-height: 1.5; flex: 1; }
+  .sp { font-family: 'Courier New','Malgun Gothic',monospace; font-size: 18px; }
+  .sp .slug { font-weight: 700; margin-bottom: 8px; } .sp .who { text-align: center; margin-top: 6px; } .sp .dl { margin: 0 12%; }
+  .tab, .wp { font-family: 'Noto Serif KR', serif; }
+  .tab .sc, .wp .sc { font-weight: 700; margin-bottom: 8px; }
+  .tab .ln { display: grid; grid-template-columns: 76px 1fr; column-gap: 8px; margin-bottom: 6px; }
+  .wp p { margin-bottom: 6px; } .wp .bad { background: #fbe3e8; }
+  .cap { font-size: 17px; line-height: 1.45; color: #3f3845; padding: 10px 12px 12px; border-top: 1.5px dashed var(--line); background: #fcfbfd; }
+  .cap b { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="fmts" id="f"></div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const T = {
+  ko: [
+    ['할리우드 시나리오 형식', '시나리오 도구의 기본 형식',
+      `<div class="sp"><div class="slug">INT. 승강장 - 밤</div><div class="who">수진</div><div class="dl">저기요, 막차 아직 안 끊겼죠?</div><div class="who">역무원</div><div class="dl">방금 떠났어요.</div></div>`,
+      '이름은 가운데, 장면은 INT./EXT.로 쓴다. 분량은 쪽수로 잰다.'],
+    ['한국 희곡 탭형', '막간이 쓰는 형식',
+      `<div class="tab"><div class="sc">1장 — 자정 무렵, 승강장</div><div class="ln"><b>수진</b><span>저기요, 막차 아직 안 끊겼죠?</span></div><div class="ln"><b>역무원</b><span>방금 떠났어요.</span></div></div>`,
+      '이름은 왼쪽, 대사는 오른쪽 칸 안에서 줄을 바꾼다. 분량은 원고지 매수로 잰다.'],
+    ['워드프로세서의 탭형', '문단마다 이름 + 탭',
+      `<div class="wp"><div class="sc">1장 — 자정 무렵, 승강장</div><p>수진&nbsp;&nbsp;저기요, 막차 아직 안 끊<br><span class="bad">겼죠?</span></p><p>역무원 방금 떠났어요.</p></div>`,
+      '<b>줄이 넘어가면 이름 칸으로 돌아가고</b>, 이름 길이에 따라 탭 위치가 어긋난다. 모양일 뿐 데이터가 아니다.'],
+  ],
+  en: [
+    ['Hollywood screenplay', 'default of screenwriting tools',
+      `<div class="sp"><div class="slug">INT. PLATFORM - NIGHT</div><div class="who">SUJIN</div><div class="dl">Excuse me, the last train hasn’t left, has it?</div><div class="who">CLERK</div><div class="dl">It just left.</div></div>`,
+      'Names centered, scenes as INT./EXT.; length in pages.'],
+    ['Korean tab-style play', 'the format Makgan uses',
+      `<div class="tab"><div class="sc">Scene 1 — midnight, platform</div><div class="ln"><b>SUJIN</b><span>Excuse me, the last train hasn’t left, has it?</span></div><div class="ln"><b>CLERK</b><span>It just left.</span></div></div>`,
+      'Name on the left; dialogue wraps inside its own column; length in manuscript sheets.'],
+    ['Tab style in a word processor', 'one paragraph per line: name + tab',
+      `<div class="wp"><div class="sc">Scene 1 — midnight, platform</div><p>SUJIN&nbsp;&nbsp;Excuse me, the last train hasn’t left, has<br><span class="bad">it?</span></p><p>CLERK It just left.</p></div>`,
+      '<b>Wrapped lines fall back under the name</b> and tab stops drift with name length. It is appearance, not data.'],
+  ],
+}[lang];
+document.getElementById('f').innerHTML = T.map(([l, s, body, cap]) => `<div class="fmt"><div class="lbl">${l}<span>${s}</span></div><div class="page">${body}</div><div class="cap">${cap}</div></div>`).join('');
+</script>
+</body>
+</html>

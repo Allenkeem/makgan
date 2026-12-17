@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan — existing tools figure</title>
+<!-- 보고서 그림(2.3절): 같은 대사를 세 형식으로 + 도구 범주별 비교. ?lang=ko | en. render.mjs 로 PNG.
+     특정 제품의 화면을 옮기지 않고 형식 자체를 그린다. 비교표는 범주의 일반적 특징이며 개별 제품의 모든 기능을 대표하지 않는다. -->
+<style>
+  :root { --ink:#231c27; --mute:#6f6873; --plum:#2a1f2d; --accent:#c8243f; --line:#d9d2dc; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; background: #fff; color: var(--ink); font-family: 'Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif; padding: 26px 24px 20px; }
+  .wrap { display: grid; grid-template-columns: 740px 1fr; gap: 34px; align-items: start; }
+  h3 { font: 700 19px 'Noto Serif KR', serif; margin-bottom: 12px; }
+  h3 small { font: 500 14px 'Noto Sans KR', sans-serif; color: var(--mute); margin-left: 8px; }
+  .fmts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+  .fmt { display: flex; flex-direction: column; } .fmt .page { flex: 1; }
+  .fmt { border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .fmt .lbl { font-size: 13.5px; font-weight: 700; padding: 8px 12px; background: #f6f3f7; border-bottom: 1px solid var(--line); }
+  .fmt .lbl span { display: block; font-weight: 500; font-size: 12px; color: var(--mute); }
+  .page { padding: 16px 14px; min-height: 300px; font-size: 13.5px; line-height: 1.55; background: #fff; position: relative; }
+  /* 시나리오 형식 */
+  .sp { font-family: 'Courier New', 'Malgun Gothic', monospace; font-size: 13px; }
+  .sp .slug { font-weight: 700; margin-bottom: 10px; }
+  .sp .act { margin-bottom: 10px; }
+  .sp .who { text-align: center; margin-top: 6px; }
+  .sp .dl { margin: 0 18%; }
+  /* 탭형 */
+  .tab { font-family: 'Noto Serif KR', serif; }
+  .tab .sc { font-weight: 700; margin-bottom: 8px; }
+  .tab .dir { color: #6a6270; font-style: italic; margin: 0 0 8px 56px; }
+  .tab .ln { display: grid; grid-template-columns: 56px 1fr; margin-bottom: 6px; }
+  .tab .ln b { font-weight: 700; }
+  /* 워드에서 깨진 정렬 */
+  .wp { font-family: 'Noto Serif KR', serif; }
+  .wp .sc { font-weight: 700; margin-bottom: 8px; }
+  .wp p { margin-bottom: 6px; }
+  .wp .bad { background: #fdecef; border-radius: 3px; }
+  .wp .note { margin-top: 12px; font: 500 12px 'Noto Sans KR', sans-serif; color: var(--accent); }
+  .cap { font-size: 12.5px; color: var(--mute); padding: 8px 12px 10px; border-top: 1px dashed var(--line); line-height: 1.45; }
+  /* 비교표 */
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: center; vertical-align: middle; }
+  th { white-space: nowrap; font-size: 12.5px; color: var(--mute); font-weight: 700; line-height: 1.35; }
+  td:first-child, th:first-child { text-align: left; }
+  td:first-child b { display: block; font-size: 14px; }
+  td:first-child span { font-size: 12px; color: var(--mute); }
+  .y { color: #23826c; font-size: 18px; font-weight: 700; }
+  .p { color: #b7791f; font-size: 18px; font-weight: 700; }
+  .n { color: #b5adb8; font-size: 18px; }
+  td.txt { min-width: 150px; font-size: 12.5px; line-height: 1.35; }
+  tr.me td { background: #fbf2f4; }
+  tr.me td:first-child b { color: var(--accent); }
+  .legend { margin-top: 10px; font-size: 12px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h3 id="h1"></h3>
+    <div class="fmts" id="fmts"></div>
+  </div>
+  <div>
+    <h3 id="h2"></h3>
+    <table id="tbl"></table>
+    <div class="legend" id="leg"></div>
+  </div>
+</div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'ko';
+const T = {
+  ko: {
+    h1: ['같은 대사, 세 가지 형식', '「막차」 1막 1장 앞부분'],
+    f: [
+      ['할리우드 시나리오 형식', '시나리오 도구의 기본 형식',
+        `<div class="sp"><div class="slug">INT. 지하철 종착역 승강장 - 밤</div><div class="act">텅 빈 승강장. 수진이 캐리어를 끌고 들어온다.</div><div class="who">수진</div><div class="dl">저기요, 막차 아직 안 끊겼죠?</div><div class="who">역무원</div><div class="dl">방금 떠났어요.</div><div class="who">수진</div><div class="dl">이 분이요? 시계가 빠른 거 아니에요?</div></div>`,
+        '인물명은 가운데, 장면은 INT./EXT.로. 분량은 쪽수(1쪽 ≈ 1분)로 잰다.'],
+      ['한국 희곡 탭형', '희곡집·공모전에서 흔한 형식 · 막간이 쓰는 형식',
+        `<div class="tab"><div class="sc">1장 — 자정 무렵, 지하철 종착역 승강장</div><div class="dir">(텅 빈 승강장. 수진이 캐리어를 끌고 들어온다.)</div><div class="ln"><b>수진</b><span>저기요, 막차 아직 안 끊겼죠?</span></div><div class="ln"><b>역무원</b><span>방금 떠났어요.</span></div><div class="ln"><b>수진</b><span>이 분이요? 시계가 빠른 거 아니에요?</span></div></div>`,
+        '인물명은 왼쪽, 대사는 오른쪽 칸에 맞춰 줄바꿈. 분량은 200자 원고지 매수로 잰다.'],
+      ['워드프로세서에서 탭형', '문단마다 인물명 + 탭',
+        `<div class="wp"><div class="sc">1장 — 자정 무렵, 지하철 종착역 승강장</div><p>(텅 빈 승강장. 수진이 캐리어를 끌고 들어온다.)</p><p>수진&nbsp;&nbsp;&nbsp;저기요, 막차 아직 안 끊겼죠?</p><p>역무원 방금 떠났어요.</p><p>수진&nbsp;&nbsp;&nbsp;이 분이요? 시계가 빠른 거 아니<br><span class="bad">에요?</span></p><div class="note">줄이 넘어가면 인물명 칸으로 돌아가고, 이름 길이마다 탭 위치가 어긋난다. 이름은 매번 손으로 친다.</div></div>`,
+        '서식이 데이터가 아니라 모양이라, 인물별 대본·분량·점검을 계산할 수 없다.'],
+    ],
+    h2: ['도구 범주별 비교', '범주의 일반적 특징'],
+    cols: ['', '한국 희곡<br>형식', '대본이<br>데이터', '설정을<br>따로 정리', '설정↔대본<br>자동 연결', '막혔을 때'],
+    rows: [
+      ['워드프로세서', 'MS Word, 한글, Google Docs', 'p', 'n', 'n', 'n', '도움 없음'],
+      ['시나리오 도구', 'Final Draft, WriterDuet, Fade In, Celtx 등', 'p', 'y', 'p', 'n', '구성 보드·인덱스 카드'],
+      ['설정·세계관 정리 도구', '카드·위키형 노트, Obsidian 등', 'n', 'n', 'y', 'p', '작가가 직접 정리'],
+      ['AI 글쓰기 도구', '문장·대사를 생성하는 도구', 'n', 'n', 'p', 'p', 'AI가 이어 쓴다'],
+      ['막간', '이 프로젝트', 'y', 'y', 'y', 'y', 'AI가 묻고, 부딪히는 곳을 보여 준다'],
+    ],
+    leg: '● 기본으로 지원 · ◐ 일부·템플릿·수동 · ○ 거의 없음 — 범주의 일반적 경향이며 개별 제품의 모든 기능을 대표하지 않는다.',
+  },
+  en: {
+    h1: ['The same lines in three formats', 'opening of “The Last Train”, Act 1 Scene 1'],
+    f: [
+      ['Hollywood screenplay', 'default of screenwriting tools',
+        `<div class="sp"><div class="slug">INT. TERMINAL PLATFORM - NIGHT</div><div class="act">An empty platform. Sujin drags in a suitcase.</div><div class="who">SUJIN</div><div class="dl">Excuse me, the last train hasn’t left, has it?</div><div class="who">CLERK</div><div class="dl">It just left.</div><div class="who">SUJIN</div><div class="dl">Two minutes? Isn’t the clock fast?</div></div>`,
+        'Names centered, scenes as INT./EXT. Length is measured in pages (≈ 1 min each).'],
+      ['Korean tab-style play', 'common in published plays and competitions · used by Makgan',
+        `<div class="tab"><div class="sc">Scene 1 — around midnight, terminal platform</div><div class="dir">(An empty platform. Sujin drags in a suitcase.)</div><div class="ln"><b>SUJIN</b><span>Excuse me, the last train hasn’t left, has it?</span></div><div class="ln"><b>CLERK</b><span>It just left.</span></div><div class="ln"><b>SUJIN</b><span>Two minutes? Isn’t the clock fast?</span></div></div>`,
+        'Name on the left, dialogue wraps inside its own column. Length is measured in 200-character manuscript sheets.'],
+      ['Tab style in a word processor', 'one paragraph per line: name + tab',
+        `<div class="wp"><div class="sc">Scene 1 — around midnight, terminal platform</div><p>(An empty platform. Sujin drags in a suitcase.)</p><p>SUJIN&nbsp;&nbsp;Excuse me, the last train hasn’t left, has it?</p><p>CLERK&nbsp;&nbsp;It just left.</p><p>SUJIN&nbsp;&nbsp;Two minutes? Isn’t the clock<br><span class="bad">fast?</span></p><div class="note">Wrapped lines fall back under the name column, tab stops drift with name length, and names are retyped every time.</div></div>`,
+        'The format is appearance, not data: role sheets, length and checks cannot be computed.'],
+    ],
+    h2: ['Tool categories compared', 'typical features of each category'],
+    cols: ['', 'Korean<br>play format', 'Script as<br>data', 'Setting kept<br>separately', 'Setting↔script<br>auto-linked', 'When stuck'],
+    rows: [
+      ['Word processors', 'MS Word, Hangul, Google Docs', 'p', 'n', 'n', 'n', 'no help'],
+      ['Screenwriting tools', 'Final Draft, WriterDuet, Fade In, Celtx, …', 'p', 'y', 'p', 'n', 'outline boards, index cards'],
+      ['Setting / world-building notes', 'card or wiki notes, Obsidian, …', 'n', 'n', 'y', 'p', 'the writer organizes by hand'],
+      ['AI writing tools', 'tools that generate prose or dialogue', 'n', 'n', 'p', 'p', 'the AI writes on'],
+      ['Makgan', 'this project', 'y', 'y', 'y', 'y', 'the AI asks and shows collisions'],
+    ],
+    leg: '● built in · ◐ partial, template or manual · ○ mostly absent — general tendencies of each category, not a complete account of any single product.',
+  },
+}[lang];
+const M = { y: '<span class="y">●</span>', p: '<span class="p">◐</span>', n: '<span class="n">○</span>' };
+const $ = (id) => document.getElementById(id);
+$('h1').innerHTML = `${T.h1[0]}<small>${T.h1[1]}</small>`;
+$('h2').innerHTML = `${T.h2[0]}<small>${T.h2[1]}</small>`;
+$('fmts').innerHTML = T.f.map(([l, s, body, cap]) => `<div class="fmt"><div class="lbl">${l}<span>${s}</span></div><div class="page">${body}</div><div class="cap">${cap}</div></div>`).join('');
+$('tbl').innerHTML = `<tr>${T.cols.map((c) => `<th>${c}</th>`).join('')}</tr>` + T.rows.map((r, i) =>
+  `<tr class="${i === T.rows.length - 1 ? 'me' : ''}"><td><b>${r[0]}</b><span>${r[1]}</span></td>${r.slice(2, 6).map((v) => `<td>${M[v]}</td>`).join('')}<td class="txt">${r[6]}</td></tr>`).join('');
+$('leg').textContent = T.leg;
+</script>
+</body>
+</html>
