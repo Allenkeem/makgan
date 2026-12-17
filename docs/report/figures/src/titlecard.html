@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Makgan — video title card</title>
+<!-- 데모 영상용 제목 카드(1920×1080). ?v=open | close. render.mjs titlecard open close 로 PNG.
+     색은 앱(src/styles.css)과 같다: 무대 #241f28, 종이 #ffffff, 강조 #d21f3c. 글꼴: 모두 Pretendard. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; background: #241f28; color: #efe9f1; font-family: 'Pretendard','Noto Sans KR',sans-serif; position: relative; overflow: hidden; }
+  .paper { position: absolute; left: 50%; top: 50%; width: 1180px; height: 700px; transform: translate(-50%, -52%);
+           background: #fff; color: #1b1a1c; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+           display: flex; flex-direction: column; justify-content: center; padding: 0 110px; }
+  .curtain { position: absolute; top: 0; bottom: 0; width: 120px; background: linear-gradient(90deg, #8f1428, #d21f3c 60%, #a6182f); opacity: .9; }
+  .curtain.l { left: 0; } .curtain.r { right: 0; transform: scaleX(-1); }
+  .kick { font-size: 26px; letter-spacing: .18em; color: #6e6872; font-weight: 600; margin-bottom: 26px; }
+  h1 { font: 700 168px/1 'Pretendard', sans-serif; letter-spacing: .02em; }
+  .rule { width: 120px; height: 6px; background: #d21f3c; margin: 38px 0 30px; border-radius: 3px; }
+  .sub { font: 600 42px/1.35 'Pretendard', sans-serif; color: #1b1a1c; }
+  .en { margin-top: 14px; font-size: 26px; color: #6e6872; font-weight: 500; letter-spacing: .01em; }
+  .by { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 30px; color: #b3a9b8; letter-spacing: .04em; }
+  .by b { color: #efe9f1; font-weight: 600; }
+  .close .sub { font-size: 54px; line-height: 1.4; }
+  .close .thanks { margin-top: 40px; font: 700 64px 'Pretendard', sans-serif; color: #1b1a1c; }
+</style>
+</head>
+<body>
+<div class="curtain l"></div><div class="curtain r"></div>
+<div id="root"></div>
+<script>
+const v = new URLSearchParams(location.search).get('lang') || 'open';
+const by = '서강대학교 Data &amp; AI · <b>경영학과 21학번 김찬우</b>';
+document.getElementById('root').innerHTML = v === 'close'
+  ? `<div class="paper close"><div class="kick">MAKGAN · 막간</div><div class="sub">쓰다가 멈춘 그 틈,<br>막간을 이용해<br>막과 막 사이를 채워 보세요.</div><div class="thanks">감사합니다</div></div><div class="by">${by}</div>`
+  : `<div class="paper"><div class="kick">DATA &amp; AI · FINAL PROJECT</div><h1>막간</h1><div class="rule"></div><div class="sub">막과 막 사이를 채우는 희곡 작성 도구</div><div class="en">Makgan — a playwriting tool for the space between the acts</div></div><div class="by">${by}</div>`;
+</script>
+</body>
+</html>

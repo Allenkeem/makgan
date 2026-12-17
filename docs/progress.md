@@ -178,3 +178,14 @@
 - 표현: 비유·과장된 말을 평이하게. 그림은 인쇄용으로 다시 그림(보고서 안 글자 약 4~5pt → 8~9.5pt), 긴 설명은 Word 표로 옮김.
 - 서식: 본문 11pt, 한국어 글꼴 Pretendard(글자 단위 지정이 필요했음), 표 열 폭 고정(긴 JSON 예시가 여백을 넘던 문제). 영어판 A4 17쪽.
 - 남은 일: PDF 제출, 5분 데모 영상. `eval/results-chayka.md`(번역문 짧은 인용 포함)는 저장소에 올릴지 미정.
+
+## 2026-12-17 (밤) — 보고서 마무리, 영상 대본, 제출용 zip
+- 보고서 논리 점검 반영(영어판·한국어 검토본 모두): 말투 precision 96.6%에 "LLM 레이블 기준"을 밝히고 작성자 41문장 기준 결과 추가
+  (precision 70.6% = 24/34, coverage 88.9% = 32/36, 오판 10건 중 8건은 끝 어미는 반말이지만 작성자가 맥락상 해요체로 단 문장).
+  Claude 선택 이유에서 "6.3절 레이블과 일관"을 빼고 사람 레이블로 평가한다고 밝힘(같은 모델이 레이블을 달았으므로).
+  모델 검증 단계는 "계획(아직 실행 안 함)"으로, 8장 결론 신설(생성형 AI 사용 내역은 9장), 5.6절 KL에 5강 추가. 영어판 A4 18쪽(본문 17 + 부록 1).
+- 김찬우가 Word에서 docx를 직접 고치고 PDF(`docs/report/Makgan_report_20210717.김찬우.pdf`)로 내보냄.
+  **이후 보고서 수정은 Word에서만** — `build-report.cjs`로 다시 빌드하면 Word에서 고친 내용이 덮어써진다.
+- 5분 데모 영상 대본 `docs/video-script.md`(영어 낭독 + 한국어 자막), 제목 카드 `docs/video/`(원본 `docs/report/figures/src/titlecard.html`).
+- 제출용 zip(저장소 밖, `최종 기말 과제/makgan_김찬우_기말제출.zip`, 16.8MB): 실행 방법.txt, makgan.html, demo/, 보고서 PDF, source/(git 추적 파일 + 영상 대본·제목 카드).
+  `eval/private/`와 `eval/results-chayka.md`(번역문 인용)는 넣지 않음. `results-chayka.md`는 저장소에도 올리지 않음.

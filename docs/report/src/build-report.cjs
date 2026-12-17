@@ -117,7 +117,7 @@ add(
 
 // 1 Abstract
 add(H1('1. Abstract'));
-add(P('Writing a play in a word processor breaks the alignment of names and dialogue, makes the writer retype each name, and gives no help when the writer is stuck on something undecided or when a time or speech level set early is contradicted later. **Makgan** is a web editor in which a play is written as *speaker + dialogue* blocks, which removes the formatting work and turns the script into structured data. On that data Makgan offers **setting notes**: it asks about what has not been decided, keeps the setting in cards and a connection map, and shows where the setting contradicts itself, always with the evidence lines; the AI never writes dialogue. The MVP shows, in working form, what the product looks like once AI models are in place: rules and statistics with the same inputs and outputs fill the places where models go, and a model is proposed for each. It passes 149 tests and 21 checks in Chrome. On an unseen script, a Korean translation of Chekhov’s *The Seagull*, every feature runs end to end: 81% of card candidates are real props or places, but a large cast produces many questions and wrong candidates can lead to false conflict reports; the speech-level rules reach 96.6% precision but miss a quarter of plain speech. The proposed models are meant to address these limits.'));
+add(P('Writing a play in a word processor breaks the alignment of names and dialogue, makes the writer retype each name, and gives no help when the writer is stuck on something undecided or when a time or speech level set early is contradicted later. **Makgan** is a web editor in which a play is written as *speaker + dialogue* blocks, which removes the formatting work and turns the script into structured data. On that data Makgan offers **setting notes**: it asks about what has not been decided, keeps the setting in cards and a connection map, and shows where the setting contradicts itself, always with the evidence lines; the AI never writes dialogue. The MVP shows, in working form, what the product looks like once AI models are in place: rules and statistics with the same inputs and outputs fill the places where models go, and a model is proposed for each. It passes 149 tests and 21 checks in Chrome. On an unseen script, a Korean translation of Chekhov’s *The Seagull*, every feature runs end to end: 81% of card candidates are real props or places, but a large cast produces many questions and wrong candidates can lead to false conflict reports; against LLM labels the speech-level rules reach 96.6% precision (70.6% against 41 sentences labelled by the author) and miss a quarter of plain speech. The proposed models are meant to address these limits.'));
 
 // 2 Problem
 add(H1('2. Problem Definition'));
@@ -283,16 +283,16 @@ add(spec('Proposed model — alias and reference resolution.', [
 ]));
 
 add(H2('5.5 The model stack and the question prompt'));
-add(P('The design uses three external models and one small model of our own: the **Claude API** (`claude-opus-5-5`) writes, through a small proxy so no key sits in the browser; **`multilingual-e5-small`** finds, in the browser; **`klue/roberta-base`** or **`KcELECTRA-base`**, fine-tuned and run in the browser, judge speech level and contradiction; and a hand-written **logistic regression** ranks questions.'));
+add(P('The design uses three public models and one small model built for the project: the **Claude API** (`claude-opus-5-5`) writes, through a small proxy so no key sits in the browser; **`multilingual-e5-small`** finds, in the browser; **`klue/roberta-base`** or **`KcELECTRA-base`**, fine-tuned and run in the browser, judge speech level and contradiction; and a hand-written **logistic regression** ranks questions.'));
 
 add(H3('How the models were chosen'));
 add(P('The models were chosen in four steps.'));
 add(N('**Task type decides the architecture.** All candidates are Transformers (self-attention). Tasks that must **write** (question wording, fact extraction, references) go to a **decoder LLM**, which generates text; tasks that **find or judge** (retrieval, speech level, contradiction) go to an **encoder**, which reads a sentence in both directions to classify it and is small enough for the browser.', 'num3'));
 add(N('**Constraints filter the candidates.** (a) Scripts are unpublished, so retrieval and judging must run in the browser; (b) that limits models to base size or smaller; (c) they must be pretrained on, or cover, Korean well; (d) they must be public. Only writing may use an external LLM — on request, with what is sent shown first.', 'num3'));
 add(N('**The remaining candidates are compared** (Table 12).', 'num3'));
-add(N('**Validation decides.** On the Section 6.3 sample and the demo script: the speech-level candidate that beats the rule baseline (precision 96.6%, plain recall 74.3%) is kept; retrieval is scored by whether the cards a person marks as needed for each of the demo’s 17 questions appear in the top 5; the contradiction threshold (0.8) is set on a script with planted contradictions.', 'num3'));
+add(N('**Validation will decide** (planned; not yet run). On the Section 6.3 sample and the demo script: the speech-level candidate that beats the rule baseline (precision 96.6%, plain recall 74.3%) will be kept; retrieval will be scored by whether the cards a person marks as needed for each of the demo’s 17 questions appear in the top 5; the contradiction threshold (0.8) will be set on a script with planted contradictions.', 'num3'));
 add(tbl('Candidates compared for each role (○ yes · △ partly · × no). Quality differences that are not yet measured are left to validation.', ['Role', 'Candidate', 'Korean', 'Runs in browser', 'Fit to task and domain', 'Decision'], [
-  ['Write', '**Claude API**', '○', '× (external, on request)', '○ output forced into a JSON schema', '**Chosen:** matches the screen types directly and shares the definitions of the Section 6.3 labels; other commercial LLMs are comparable and stay swappable behind the boundary'],
+  ['Write', '**Claude API**', '○', '× (external, on request)', '○ output forced into a JSON schema', '**Chosen:** structured output matches the screen types directly; other commercial LLMs are comparable and stay swappable behind the boundary. Claude also produced the Section 6.3 labels, so its outputs will be judged against human labels'],
   ['', 'Small in-browser LLM', '△', '○', '△', 'Korean generation quality too low'],
   ['Find', '**multilingual-e5-small**', '○ multilingual', '○ small, official ONNX port', '○ contrastively trained for retrieval', '**Chosen** (needs `query:`/`passage:` prefixes)'],
   ['', 'BGE-M3', '○', '△ large-size, heavy', '○', 'A quality candidate, but large for the browser'],
@@ -322,7 +322,7 @@ add(CODE([
 add(H2('5.6 Mapping to the course'));
 add(tbl('How the course lectures appear in Makgan.', ['Lecture', 'In Makgan'], [
   ['L1 Hand-crafted features in machine learning', 'Speaker detection, card candidates, question rules, speech-level classification, logistic-regression question ranking'],
-  ['L2 Information theory', 'Surprisal −log₂P, KL divergence per scene'],
+  ['L2, L5 Information theory, KL divergence', 'Surprisal −log₂P, KL divergence per scene'],
   ['L4 RAG, in-context learning', 'Question generation: retrieval of cards and blocks + few-shot examples'],
   ['L4 InstructGPT (human feedback)', 'Answer / Later / Not needed and “intended change” as the writer’s preference data'],
   ['L7 Cost optimization', 'Rules and small in-browser models by default; an LLM only on request'],
@@ -355,7 +355,7 @@ add(tbl('The setting notes run on The Seagull. Whether each candidate is a real 
 ], [1.6, 3.8, 4.6]));
 add(P('The main features run end to end on a script they were not written for, and two weaknesses appear in the numbers. **Number of questions:** with a large cast the rules produce many questions, so ordering matters (the ranking model in Section 5.2). **Candidate errors:** one in five candidates is not a prop or place, and an accepted wrong candidate produces a false conflict report (why candidates must be accepted by the writer, and LLM extraction in Section 5.1).'));
 add(H3('Accuracy of the rule-based speech-level classifier'));
-add(P('200 sentences were sampled with a fixed seed and labelled by Claude (an LLM) under a form-based definition (the sentence ending decides; fragments are *none*). Against these labels the rules reach the precision and coverage in Table 16. Every error is about *whether* to classify, never one level confused with another: the 5 false positives are fragments whose last syllable matches a plain ending, and most of the 19 misses are plain endings missing from the rule list (contractions, exclamatives). The author independently labelled 41 of the sentences; agreement with the LLM was 30/41 (Cohen’s κ = 0.57), mostly because the author judged by relationship and context rather than form.'));
+add(P('200 sentences were sampled with a fixed seed and labelled by Claude (an LLM) under a form-based definition (the sentence ending decides; fragments are *none*). Against these labels the rules reach the precision and coverage in Table 16. Under these labels every error is about *whether* to classify, never one level confused with another: the 5 false positives are fragments whose last syllable matches a plain ending, and most of the 19 misses are plain endings missing from the rule list (contractions, exclamatives). The author independently labelled 41 of the sentences; agreement with the LLM was 30/41 (Cohen’s κ = 0.57), mostly because the author judged by relationship and context rather than form. Against the author’s 41 labels the rules reach **70.6% precision** (24/34) and 88.9% coverage (32/36); 8 of the 10 false positives are sentences with a plain ending that the author labelled polite from context. The sample is small, but it shows that the 96.6% depends on the form-based definition.'));
 add(tbl('Rule-based speech-level classifier on The Seagull (n = 200, LLM labels).', ['Metric', 'Value'], [
   ['Precision (correct when a level is given)', '**96.6%** (144/149)'],
   ['Coverage (sentences with a level that receive one)', '**85.7%** (144/168)'],
@@ -369,7 +369,7 @@ add(H1('7. Limitations and Future Work'));
 add(H2('7.1 Limitations'));
 add(B('**Rules.** Questions, candidates and conflicts depend on the words and format of the script: metaphorical weather, “that man” instead of a name and semantic contradictions are missed (19% noisy candidates and 129 questions on *The Seagull*).'));
 add(B('**Speech level.** Only sentence endings are used, archaic levels such as 하오체 are not supported, and the addressee estimate holds only in two-person scenes (Section 6.3).'));
-add(B('**Evaluation.** Accuracy is measured against LLM labels with 41 human-checked sentences (κ = 0.57); whether questions help writers was not measured with users.'));
+add(B('**Evaluation.** Accuracy is measured mainly against LLM labels; against 41 sentences labelled by the author, precision is 70.6% (κ = 0.57 between the two labellers). Whether questions help writers was not measured with users.'));
 add(B('**Not verified.** Typing with a real Korean IME by a person (IME handling was verified only by CDP simulation), macOS ⌥ shortcuts, Safari and Firefox. The 60-minute one-act limit and 250 characters per minute are defaults without empirical basis.'));
 add(B('**Scope.** No multiple scripts, no .docx/.hwpx export, no collaboration.'));
 add(H2('7.2 Future work'));
@@ -377,8 +377,12 @@ add(N('**Stage-2 models where the rules fail first.** Build the speech-level cla
 add(N('**LLM question generation** (Sections 5.2, 5.5) and a **ranker trained on the feedback log**; a user study measuring whether writers resume writing after asking.', 'num2'));
 add(N('**“Ask me” as a small agent.** Let an LLM choose tools such as `find gaps`, `search cards`, `list conflicts` and `read scene` to gather evidence before asking — with no write access, so the AI still never writes dialogue.', 'num2'));
 
-// 8 Gen AI
-add(H1('8. Use of Generative AI'));
+// 8 Conclusion
+add(H1('8. Conclusion'));
+add(P('Makgan starts from a formatting problem — names and dialogue that will not stay aligned in a word processor — and solves it by storing a play as *speaker + dialogue* blocks. Because the script is then data, the same structure supports the setting notes: questions about what is undecided, cards and a connection map, and conflict checks, each tied to evidence lines and each leaving the decision to the writer. The MVP builds this whole loop with rules and statistics in the places where models will go, so the inputs, outputs and screens a model must fit are already fixed and tested. On *The Seagull* the loop ran end to end, and the evaluation showed where models are needed first: plain speech and addressees, noisy card candidates, and the number of questions in a large cast. The next step is to put the speech-level classifier in its place and measure it against the rule baseline with human labels.'));
+
+// 9 Gen AI
+add(H1('9. Use of Generative AI'));
 add(P('The code, tests, documents and figures were produced with Claude Code (Anthropic’s coding agent), and the 200 evaluation labels in Section 6.3 were assigned by Claude, as stated there. Product direction and the key decisions were made by the author: that the AI asks, organizes and shows instead of writing dialogue; that the setting notes are the main feature; replacing the manuscript-paper view with the book view; and defining the speech-level labels and checking 41 sentences by hand. Dated decisions are kept in `docs/progress.md`.'));
 
 // References
